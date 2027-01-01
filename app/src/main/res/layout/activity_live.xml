@@ -250,15 +250,10 @@
         android:visibility="gone" />
 
     <!-- 底部导航：直播页里也保留「首页 / 直播 / 我的」入口 -->
-    <com.github.tvbox.osc.ui.widget.LiveNavBar
+    <com.github.tvbox.osc.ui.widget.AppBottomNav
         android:id="@+id/live_bottom_nav"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/white"
-        android:elevation="8dp"
-        app:itemIconTint="@drawable/bottom_navigation_item_selector"
-        app:itemTextColor="@drawable/bottom_navigation_item_selector"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/main_bottom_navigation" />
+        android:background="@color/white" />
 
 </LinearLayout>

@@ -2,14 +2,12 @@ package com.github.tvbox.osc.ui.activity
 
 import android.content.Intent
 import android.os.Process
-import android.view.MenuItem
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
 import com.blankj.utilcode.util.ActivityUtils
 import com.blankj.utilcode.util.ToastUtils
-import com.github.tvbox.osc.R
 import com.github.tvbox.osc.base.BaseVbActivity
 import com.github.tvbox.osc.constant.IntentKey
 import com.github.tvbox.osc.databinding.ActivityMainBinding
@@ -40,30 +38,22 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             }
         }
 
-        // 直播不是 ViewPager 里的页签（点它直接进独立播放页），
-        // 所以不让它在底栏进入选中态，否则点下去的瞬间图标会变大变蓝
-        mBinding.bottomNav.menu.findItem(R.id.navigation_live)?.isCheckable = false
-
-        mBinding.bottomNav.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
-            when (menuItem.order) {
-                1 -> { // 直播页是独立的播放页（带频道列表、EPG、投屏、设置），点页签直接进，底部导航在直播页里同样保留
-                    openLive()
-                    // 恢复当前页签的选中态，直播项保持不选中
-                    mBinding.bottomNav.menu.getItem(if (currentTab == 0) 0 else 2).isChecked = true
-                    false
-                }
+        // 底栏三个入口：0 首页，1 直播（直接进独立播放页，不占页签），2 我的
+        mBinding.bottomNav.setOnTabSelectedListener { order ->
+            when (order) {
+                1 -> openLive()
                 else -> {
                     hideLiveEmpty()
-                    currentTab = menuItem.order
-                    mBinding.vp.setCurrentItem(if (menuItem.order == 0) 0 else 1, false)
-                    true
+                    currentTab = order
+                    mBinding.bottomNav.selectTab(order)
+                    mBinding.vp.setCurrentItem(if (order == 0) 0 else 1, false)
                 }
             }
         }
         mBinding.vp.addOnPageChangeListener(object : SimpleOnPageChangeListener() {
             override fun onPageSelected(position: Int) {
                 currentTab = if (position == 0) 0 else 2
-                mBinding.bottomNav.menu.getItem(if (position == 0) 0 else 2).setChecked(true)
+                mBinding.bottomNav.selectTab(currentTab)
             }
         })
         mBinding.btnLiveRefresh.setOnClickListener { openLive() }
@@ -78,7 +68,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             hideLiveEmpty()
             mBinding.vp.setCurrentItem(if (tab == 0) 0 else 1, false)
             currentTab = tab
-            mBinding.bottomNav.menu.getItem(tab).setChecked(true)
+            mBinding.bottomNav.selectTab(tab)
         }
     }
 
@@ -136,13 +126,13 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             hideLiveEmpty()
             mBinding.vp.setCurrentItem(0, false)
             currentTab = 0
-            mBinding.bottomNav.menu.getItem(0).isChecked = true
+            mBinding.bottomNav.selectTab(0)
             return
         }
         if (mBinding.vp.currentItem != 0) {
             mBinding.vp.setCurrentItem(0, false)
             currentTab = 0
-            mBinding.bottomNav.menu.getItem(0).isChecked = true
+            mBinding.bottomNav.selectTab(0)
             return
         }
         val homeFragment = fragments[0] as HomeFragment
