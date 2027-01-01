@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_marginRight="@dimen/dp_10"
+    android:layout_marginRight="@dimen/dp_4"
+    android:background="@drawable/bg_chip"
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
-    android:paddingLeft="@dimen/dp_10"
-    android:paddingTop="@dimen/dp_5"
-    android:paddingRight="@dimen/dp_10"
-    android:paddingBottom="@dimen/dp_1">
+    android:paddingLeft="@dimen/dp_12"
+    android:paddingTop="@dimen/dp_6"
+    android:paddingRight="@dimen/dp_12"
+    android:paddingBottom="@dimen/dp_6">
 
     <TextView
         android:id="@+id/tvFlag"
@@ -19,13 +20,14 @@
         android:ellipsize="end"
         android:gravity="center"
         android:singleLine="true"
-        tools:text="11111111111" />
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp"
+        tools:text="线路一" />
 
+    <!-- 旧的选中下划线，现在用胶囊底表达选中态，保留控件兼容适配器 -->
     <View
         android:id="@+id/vFlag"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dp_4"
-        android:layout_marginLeft="@dimen/dp_5"
-        android:layout_marginRight="@dimen/dp_5"
-        android:background="@drawable/shape_source_flag_line" />
+        android:layout_height="0dp"
+        android:visibility="gone" />
 </LinearLayout>

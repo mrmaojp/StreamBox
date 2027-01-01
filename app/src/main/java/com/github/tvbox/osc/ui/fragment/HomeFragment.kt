@@ -252,7 +252,7 @@ class HomeFragment : BaseVbFragment<FragmentHomeBinding>() {
         textView.text = text
         textView.gravity = Gravity.CENTER
         textView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12.5f)
-        textView.setTextColor(androidx.core.content.ContextCompat.getColor(mContext, R.color.text_secondary))
+        textView.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.text_secondary))
         textView.setBackgroundResource(R.drawable.selector_home_chip)
         textView.setPadding(
             ConvertUtils.dp2px(12f),

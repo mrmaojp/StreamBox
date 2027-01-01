@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/page_bg">
 
     <LinearLayout
         android:id="@+id/llLayout"
@@ -80,14 +81,14 @@
 
                             <TextView
                                 android:id="@+id/tvSite"
-                                android:background="@drawable/bg_large_round_gray"
+                                android:background="@drawable/bg_chip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
                                 android:maxLines="1"
                                 android:singleLine="true"
                                 tools:text="非凡影视"
-                                android:textColor="@color/text_foreground"
+                                android:textColor="@color/brand_primary"
                                 android:drawableRight="@drawable/ic_change_20"
                                 android:drawablePadding="4dp"
                                 android:paddingHorizontal="12dp"
@@ -130,7 +131,7 @@
                         <View
                             android:layout_width="1dp"
                             android:layout_height="14dp"
-                            android:background="@color/gray_darker"
+                            android:background="@color/chip_stroke"
                             android:layout_marginHorizontal="6dp"/>
                         <TextView
                             android:id="@+id/tvCollect"
@@ -147,7 +148,7 @@
                         <View
                             android:layout_width="1dp"
                             android:layout_height="14dp"
-                            android:background="@color/gray_darker"
+                            android:background="@color/chip_stroke"
                             android:layout_marginHorizontal="6dp"/>
                         <TextView
                             android:id="@+id/tvDownload"
@@ -165,7 +166,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/bg_gray"
+                        android:background="@color/chip_stroke"
                         android:layout_marginVertical="4dp"/>
                 </LinearLayout>
 
@@ -300,7 +301,7 @@
                         android:layout_width="1dp"
                         android:layout_height="14dp"
                         android:layout_marginHorizontal="10dp"
-                        android:background="@color/gray_darker" />
+                        android:background="@color/chip_stroke" />
                     <TextView
                         android:id="@+id/tv_all_series"
                         android:layout_width="wrap_content"

@@ -2,21 +2,29 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape>
-            <solid android:color="@color/color_6C3D3D3D" />
+            <solid android:color="#33FFFFFF" />
+            <corners android:radius="4dp" />
         </shape>
     </item>
     <item android:id="@android:id/secondaryProgress">
         <clip>
             <shape>
-                <solid android:color="@color/light_gray_color" />
+                <solid android:color="@color/white_35" />
+                <corners android:radius="4dp" />
             </shape>
         </clip>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape>
-<!--                进度条颜色-->
-                <solid android:color="@color/white" />
+                <!-- 进度条：品牌渐变（蓝 → 青绿） -->
+                <gradient
+                    android:angle="0"
+                    android:startColor="@color/brand_primary"
+                    android:centerColor="#4BA8F6"
+                    android:endColor="@color/brand_accent"
+                    android:type="linear" />
+                <corners android:radius="4dp" />
             </shape>
         </clip>
     </item>

@@ -23,11 +23,12 @@ public class SeriesFlagAdapter extends BaseQuickAdapter<VodInfo.VodSeriesFlag, B
     @Override
     protected void convert(BaseViewHolder helper, VodInfo.VodSeriesFlag item) {
         View select = helper.getView(R.id.vFlag);
-        if (item.selected) {
-            select.setVisibility(View.VISIBLE);
-        } else {
-            select.setVisibility(View.GONE);
-        }
-        helper.setText(R.id.tvFlag, item.name);
+        select.setVisibility(View.GONE);
+        TextView tvFlag = helper.getView(R.id.tvFlag);
+        tvFlag.setText(item.name);
+        helper.itemView.setBackgroundResource(item.selected ? R.drawable.bg_chip_on : R.drawable.bg_chip);
+        tvFlag.setTextColor(item.selected
+                ? android.graphics.Color.WHITE
+                : androidx.core.content.ContextCompat.getColor(mContext, R.color.text_secondary));
     }
 }
