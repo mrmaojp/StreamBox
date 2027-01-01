@@ -212,8 +212,19 @@
                 android:listSelector="@drawable/item_bg_selector_right"
                 android:scrollbars="none"
                 android:layout_marginLeft="30dp"
-                android:layout_marginRight="40dp"
+                android:layout_marginRight="10dp"
                 tools:listitem="@layout/item_live_channel_new" />
+
+            <!-- 第三列：当前频道的线路，点一下直接切源 -->
+            <com.github.tvbox.osc.ui.widget.LiveSourceColumn
+                android:id="@+id/mSourceColumnView"
+                android:layout_width="88dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="40dp"
+                android:fadeScrollbars="false"
+                android:scrollbars="none"
+                tools:listitem="@layout/item_live_source" />
         </LinearLayout>
     </LinearLayout>
 
@@ -240,6 +251,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:background="@color/white"
+        android:elevation="8dp"
         app:itemIconTint="@drawable/bottom_navigation_item_selector"
         app:itemTextColor="@drawable/bottom_navigation_item_selector"
         app:menu="@menu/main_bottom_navigation" />
