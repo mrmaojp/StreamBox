@@ -62,24 +62,27 @@
 
     </RelativeLayout>
 
-    <!--频道序号显示-->
+    <!--频道信息条-->
     <RelativeLayout
         android:gravity="center_vertical"
         android:id="@+id/ll_epg"
         android:layout_width="match_parent"
-        android:layout_height="100dp"
+        android:layout_height="76dp"
         android:background="@drawable/bg_large_round_gray"
-        android:layout_margin="10dp">
+        android:layout_marginHorizontal="10dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="8dp">
 
         <LinearLayout
             android:id="@+id/channelinfo"
-            android:layout_width="140dp"
+            android:layout_width="160dp"
             android:layout_height="match_parent"
+            android:layout_alignParentLeft="true"
             android:layout_marginStart="@dimen/dp_5"
             android:layout_marginLeft="@dimen/dp_5"
             android:layout_marginEnd="@dimen/dp_5"
             android:layout_marginRight="@dimen/dp_5"
-            android:gravity="center"
+            android:gravity="center_vertical"
             android:orientation="vertical">
 
             <com.github.tvbox.osc.ui.tv.widget.MarqueeTextView
@@ -112,7 +115,7 @@
 
         </LinearLayout>
 
-        <!-- 右侧线路列已经可以直接切源，EPG 条上的线路切换不再显示 -->
+        <!-- 右侧线路列已可直接切源，EPG 条上的线路切换不再显示 -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -155,9 +158,9 @@
             android:src="@drawable/ic_cast"
             app:tint="@color/text_foreground"
             android:padding="4dp"
-            android:layout_marginTop="10dp"
+            android:layout_centerVertical="true"
             android:layout_toLeftOf="@+id/ic_setting"
-            android:layout_marginRight="14dp" />
+            android:layout_marginRight="18dp" />
         <ImageView
             android:id="@+id/ic_setting"
             android:layout_width="34dp"
@@ -166,8 +169,8 @@
             app:tint="@color/text_foreground"
             android:padding="4dp"
             android:layout_alignParentEnd="true"
-            android:layout_marginRight="30dp"
-            android:layout_marginTop="10dp" />
+            android:layout_centerVertical="true"
+            android:layout_marginRight="16dp" />
 
     </RelativeLayout>
 
