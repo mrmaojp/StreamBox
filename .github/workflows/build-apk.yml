@@ -62,6 +62,20 @@ jobs:
           path: out/*.apk
           if-no-files-found: error
 
+      - name: Publish release with APK
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: StreamBox 自动构建
+          body: |
+            自动构建产物
+            - commit: ${{ github.sha }}
+            - 签名: TVBoxOSC.jks（alias / 密码均为 TVBoxOSC）
+          files: out/*.apk
+          overwrite_files: true
+          make_latest: true
+
       - name: Publish build log on failure
         if: failure()
         run: |
