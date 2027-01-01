@@ -5,9 +5,12 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.util.AttributeSet;
 import android.view.MenuItem;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.github.tvbox.osc.R;
 import com.github.tvbox.osc.ui.activity.MainActivity;
@@ -34,6 +37,17 @@ public class LiveNavBar extends BottomNavigationView {
     }
 
     private void initNav() {
+        // 沉浸式页面里系统导航条/手势条可能压在底部，这里按系统栏 inset 让出空间，保证三个入口始终完整露出
+        ViewCompat.setOnApplyWindowInsetsListener(this, new androidx.core.view.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsetsCompat onApplyWindowInsets(View v, WindowInsetsCompat insets) {
+                int bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+                if (v.getPaddingBottom() != bottom) {
+                    v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bottom);
+                }
+                return insets;
+            }
+        });
         if (getMenu() != null) {
             setSelectedItemId(R.id.navigation_live);
         }

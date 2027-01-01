@@ -3,6 +3,7 @@ package com.github.tvbox.osc.ui.activity
 import android.content.Intent
 import android.os.Process
 import android.view.MenuItem
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
@@ -14,6 +15,7 @@ import com.github.tvbox.osc.databinding.ActivityMainBinding
 import com.github.tvbox.osc.ui.fragment.GridFragment
 import com.github.tvbox.osc.ui.fragment.HomeFragment
 import com.github.tvbox.osc.ui.fragment.MyFragment
+import com.github.tvbox.osc.util.live.LiveSourceLoader
 import kotlin.system.exitProcess
 
 class MainActivity : BaseVbActivity<ActivityMainBinding>() {
@@ -21,10 +23,12 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
     var fragments = listOf(HomeFragment(), MyFragment())
     var useCacheConfig = false
     private var exitTime = 0L
+    private var loadingLive = false
+    private var liveLoadingDialog: AlertDialog? = null
 
     override fun init() {
 
-        useCacheConfig = intent.extras?.getBoolean(IntentKey.CACHE_CONFIG_CHANGED, false)?:false
+        useCacheConfig = intent.extras?.getBoolean(IntentKey.CACHE_CONFIG_CHANGED, false) ?: false
 
         mBinding.vp.adapter = object : FragmentPagerAdapter(supportFragmentManager) {
             override fun getItem(position: Int): Fragment {
@@ -39,7 +43,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         mBinding.bottomNav.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
             when (menuItem.order) {
                 1 -> { // 直播页是独立的播放页（带频道列表、EPG、投屏、设置），点页签直接进，底部导航在直播页里同样保留
-                    startActivity(Intent(this, LiveActivity::class.java))
+                    openLive()
                     false
                 }
                 else -> {
@@ -64,6 +68,39 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             mBinding.vp.currentItem = if (tab == 0) 0 else 1
             mBinding.bottomNav.menu.getItem(tab).setChecked(true)
         }
+    }
+
+    /**
+     * 进直播页之前先把直播源准备好。
+     * 老直播页拿到空的频道列表会直接 finish()，拉 txt 时又没有失败兜底，
+     * 所以这里统一先预加载 + 重试，失败给出可重试的提示。
+     */
+    private fun openLive() {
+        if (loadingLive) return
+        loadingLive = true
+        liveLoadingDialog = AlertDialog.Builder(this)
+            .setTitle("正在加载直播源")
+            .setMessage("请稍候…")
+            .setCancelable(false)
+            .show()
+        LiveSourceLoader.load(object : LiveSourceLoader.Callback {
+            override fun onResult(success: Boolean, message: String?) {
+                loadingLive = false
+                liveLoadingDialog?.dismiss()
+                liveLoadingDialog = null
+                if (isFinishing || isDestroyed) return
+                if (success) {
+                    startActivity(Intent(this@MainActivity, LiveActivity::class.java))
+                } else {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("直播源加载失败")
+                        .setMessage(message ?: "请检查网络后重试")
+                        .setPositiveButton("重试") { _, _ -> openLive() }
+                        .setNegativeButton("取消", null)
+                        .show()
+                }
+            }
+        })
     }
 
     override fun onBackPressed() {
