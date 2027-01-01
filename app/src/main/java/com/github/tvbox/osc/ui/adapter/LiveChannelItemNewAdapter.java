@@ -1,7 +1,6 @@
 package com.github.tvbox.osc.ui.adapter;
 
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.blankj.utilcode.util.ColorUtils;
@@ -9,7 +8,6 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.github.tvbox.osc.R;
 import com.github.tvbox.osc.bean.LiveChannelItem;
-import com.github.tvbox.osc.util.live.LiveFavoriteStore;
 
 import java.util.ArrayList;
 
@@ -32,17 +30,11 @@ public class LiveChannelItemNewAdapter extends BaseQuickAdapter<LiveChannelItem,
 
         TextView tvChannelNum = holder.getView(R.id.tvChannelNum);
         TextView tvChannel = holder.getView(R.id.tvChannelName);
-        ImageView ivFavorite = holder.getView(R.id.ivFavorite);
         tvChannelNum.setText(String.format("%s", item.getChannelNum()));
         tvChannel.setText(item.getChannelName());
 
         int channelIndex = item.getChannelIndex();
         boolean selected = channelIndex == selectedChannelIndex && channelIndex != focusedChannelIndex;
-
-        //收藏标记纯展示（收藏/取消收藏走长按），仅已收藏时显示；选中行是品牌底色，改用白色保证可见
-        boolean favorite = LiveFavoriteStore.isFavorite(item.getChannelName());
-        ivFavorite.setVisibility(favorite ? View.VISIBLE : View.GONE);
-        ivFavorite.setColorFilter(ColorUtils.getColor(selected ? R.color.white : R.color.brand_primary));
 
         if (selected) {
             tvChannelNum.setTextColor(mContext.getResources().getColor(R.color.white));

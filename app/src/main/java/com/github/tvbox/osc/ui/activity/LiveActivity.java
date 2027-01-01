@@ -109,10 +109,10 @@ public class LiveActivity extends BaseActivity {
     private Handler mHandler = new Handler();
 
     private List<LiveChannelGroup> liveChannelGroupList = new ArrayList<>();
-    /** 订阅源原始分组（不含「我的收藏」伪分组），用于收藏变更后重建列表 */
+    /** 订阅源原始分组（不含收藏伪分组），用于收藏变更后重建列表 */
     private final ArrayList<LiveChannelGroup> sourceChannelGroups = new ArrayList<>();
-    /** 「我的收藏」伪分组名称 */
-    private static final String FAVORITE_GROUP_NAME = "我的收藏";
+    /** 频道列顶部提示：选中收藏分组时显示"长按频道收藏" */
+    private TextView tvChannelHint;
     private int currentLiveChannelIndex = -1;
     private int currentLiveChangeSourceTimes = 0;
     private LiveChannelItem currentLiveChannelItem = null;
@@ -171,6 +171,10 @@ public class LiveActivity extends BaseActivity {
 
         mChannelGroupView = findViewById(R.id.mGroupGridView);
         mLiveChannelView = findViewById(R.id.mChannelGridView);
+        tvChannelHint = findViewById(R.id.tvChannelHint);
+        if (tvChannelHint != null) {
+            tvChannelHint.setText(LiveFavoriteStore.FAVORITE_HINT);
+        }
         mChannelGroupView.addItemDecoration(new LinearSpacingItemDecoration(20,true));
         mLiveChannelView.addItemDecoration(new LinearSpacingItemDecoration(20,true));
 
@@ -623,6 +627,7 @@ public class LiveActivity extends BaseActivity {
                 return;
             }
             loadChannelGroupDataAndPlay(groupIndex, liveChannelIndex);
+            updateChannelHint(groupIndex);
         }
     }
 
@@ -1024,7 +1029,7 @@ public class LiveActivity extends BaseActivity {
             }
             if (!favoriteItems.isEmpty()) {
                 LiveChannelGroup favoriteGroup = new LiveChannelGroup();
-                favoriteGroup.setGroupName(FAVORITE_GROUP_NAME);
+                favoriteGroup.setGroupName(LiveFavoriteStore.FAVORITE_GROUP_NAME);
                 favoriteGroup.setGroupPassword("");
                 favoriteGroup.setLiveChannels(favoriteItems);
                 favoriteGroup.setGroupIndex(0);
@@ -1051,7 +1056,7 @@ public class LiveActivity extends BaseActivity {
         return item;
     }
 
-    /** 切换某个频道的收藏状态（星标点击 / 长按频道行都会调用） */
+    /** 切换某个频道的收藏状态（长按频道行触发） */
     public void toggleFavoriteChannel(int position) {
         int groupIndex = liveChannelGroupAdapter.getSelectedGroupIndex();
         if (groupIndex < 0 || groupIndex >= liveChannelGroupList.size()) {
@@ -1064,6 +1069,14 @@ public class LiveActivity extends BaseActivity {
         boolean added = LiveFavoriteStore.toggle(channelName);
         ToastUtils.showShort(added ? "已收藏：" + channelName : "已取消收藏：" + channelName);
         refreshGroupsAfterFavoriteChange();
+    }
+
+    /** 频道列顶部提示：只有选中收藏分组时才提示"长按频道收藏" */
+    private void updateChannelHint(int groupIndex) {
+        if (tvChannelHint == null) return;
+        boolean show = groupIndex >= 0 && groupIndex < liveChannelGroupList.size()
+                && LiveFavoriteStore.FAVORITE_GROUP_NAME.equals(liveChannelGroupList.get(groupIndex).getGroupName());
+        tvChannelHint.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     /**
@@ -1120,6 +1133,7 @@ public class LiveActivity extends BaseActivity {
         }
         ArrayList<LiveChannelItem> channels = getLiveChannels(targetGroup);
         if (channels.isEmpty()) {
+            updateChannelHint(targetGroup);
             return;
         }
         if (targetChannel < 0 || targetChannel >= channels.size()) {
@@ -1137,6 +1151,7 @@ public class LiveActivity extends BaseActivity {
         liveChannelGroupAdapter.setSelectedGroupIndex(targetGroup);
         liveChannelItemAdapter.setNewData(channels);
         liveChannelItemAdapter.setSelectedChannelIndex(targetChannel);
+        updateChannelHint(targetGroup);
         try {
             mChannelGroupView.scrollToPosition(targetGroup);
             mLiveChannelView.smoothScrollToPosition(targetChannel);

@@ -206,18 +206,39 @@
                 android:layout_marginLeft="8dp"
                 tools:listitem="@layout/item_live_channel_group_new" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/mChannelGridView"
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_weight="1.2"
                 android:layout_height="match_parent"
-                android:fadeScrollbars="false"
-                android:focusable="true"
-                android:listSelector="@drawable/item_bg_selector_right"
-                android:scrollbars="none"
+                android:orientation="vertical"
                 android:layout_marginLeft="10dp"
-                android:layout_marginRight="6dp"
-                tools:listitem="@layout/item_live_channel_new" />
+                android:layout_marginRight="6dp">
+
+                <!-- 频道列顶部提示：选中「收藏频道」时显示长按收藏的说明 -->
+                <TextView
+                    android:id="@+id/tvChannelHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/bg_icon_bubble"
+                    android:gravity="center"
+                    android:paddingVertical="4dp"
+                    android:text="长按频道收藏"
+                    android:textColor="@color/brand_primary"
+                    android:textSize="10.5sp"
+                    android:visibility="gone" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/mChannelGridView"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:fadeScrollbars="false"
+                    android:focusable="true"
+                    android:listSelector="@drawable/item_bg_selector_right"
+                    android:scrollbars="none"
+                    tools:listitem="@layout/item_live_channel_new" />
+            </LinearLayout>
 
             <!-- 第三列：当前频道的线路，点一下直接切源 -->
             <com.github.tvbox.osc.ui.widget.LiveSourceColumn

@@ -1,6 +1,7 @@
 package com.github.tvbox.osc.ui.adapter;
 
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.blankj.utilcode.util.ColorUtils;
@@ -8,6 +9,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.github.tvbox.osc.R;
 import com.github.tvbox.osc.bean.LiveChannelGroup;
+import com.github.tvbox.osc.util.live.LiveFavoriteStore;
 
 import java.util.ArrayList;
 
@@ -29,11 +31,23 @@ public class LiveChannelGroupNewAdapter extends BaseQuickAdapter<LiveChannelGrou
     protected void convert(BaseViewHolder holder, LiveChannelGroup item) {
         View root = holder.getView(R.id.root);
         TextView tvGroupName = holder.getView(R.id.tvChannelGroupName);
+        ImageView ivGroupIcon = holder.getView(R.id.ivGroupIcon);
         tvGroupName.setText(item.getGroupName());
+
+        //收藏分组前面加个小星标（纯装饰，文字仍居中，与下面其他分组对齐）
+        boolean favoriteGroup = LiveFavoriteStore.FAVORITE_GROUP_NAME.equals(item.getGroupName());
+        ivGroupIcon.setVisibility(favoriteGroup ? View.VISIBLE : View.GONE);
+        if (favoriteGroup) {
+            ivGroupIcon.setColorFilter(ColorUtils.getColor(R.color.brand_primary));
+        }
+
         int groupIndex = item.getGroupIndex();
         if (groupIndex == selectedGroupIndex && groupIndex != focusedGroupIndex) {
             tvGroupName.setTextColor(mContext.getResources().getColor(R.color.white));
             root.setBackground(mContext.getResources().getDrawable(R.drawable.bg_r_common_solid_primary));
+            if (favoriteGroup) {
+                ivGroupIcon.setColorFilter(ColorUtils.getColor(R.color.white));
+            }
         } else {
             tvGroupName.setTextColor(ColorUtils.getColor(R.color.text_foreground));
             root.setBackground(mContext.getResources().getDrawable(R.drawable.bg_transparent));

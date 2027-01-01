@@ -13,6 +13,12 @@ public class LiveFavoriteStore {
 
     private static final String KEY = "LIVE_FAVORITE_CHANNELS";
 
+    /** 收藏伪分组的显示名称 */
+    public static final String FAVORITE_GROUP_NAME = "收藏频道";
+
+    /** 收藏分组的操作提示文案 */
+    public static final String FAVORITE_HINT = "长按频道收藏";
+
     public static ArrayList<String> getAll() {
         ArrayList<String> list = Hawk.get(KEY, null);
         if (list == null) {
