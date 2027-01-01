@@ -54,6 +54,7 @@ import com.github.tvbox.osc.ui.widget.PlayerMenuView;
 import com.github.tvbox.osc.ui.widget.PlayerTitleView;
 import com.github.tvbox.osc.util.FastClickCheckUtil;
 import com.github.tvbox.osc.util.HawkConfig;
+import com.github.tvbox.osc.util.live.LiveFavoriteStore;
 import com.github.tvbox.osc.util.live.TxtSubscribe;
 import com.google.gson.JsonArray;
 import com.gyf.immersionbar.BarHide;
@@ -108,6 +109,10 @@ public class LiveActivity extends BaseActivity {
     private Handler mHandler = new Handler();
 
     private List<LiveChannelGroup> liveChannelGroupList = new ArrayList<>();
+    /** 订阅源原始分组（不含「我的收藏」伪分组），用于收藏变更后重建列表 */
+    private final ArrayList<LiveChannelGroup> sourceChannelGroups = new ArrayList<>();
+    /** 「我的收藏」伪分组名称 */
+    private static final String FAVORITE_GROUP_NAME = "我的收藏";
     private int currentLiveChannelIndex = -1;
     private int currentLiveChangeSourceTimes = 0;
     private LiveChannelItem currentLiveChannelItem = null;
@@ -635,6 +640,23 @@ public class LiveActivity extends BaseActivity {
                 clickLiveChannel(position);
             }
         });
+
+        //长按频道行：收藏 / 取消收藏
+        liveChannelItemAdapter.setOnItemLongClickListener(new BaseQuickAdapter.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(BaseQuickAdapter adapter, View view, int position) {
+                toggleFavoriteChannel(position);
+                return true;
+            }
+        });
+
+        //点击频道行右侧星标：收藏 / 取消收藏
+        liveChannelItemAdapter.setOnFavoriteClickListener(new LiveChannelItemNewAdapter.OnFavoriteClickListener() {
+            @Override
+            public void onFavoriteClick(int position) {
+                toggleFavoriteChannel(position);
+            }
+        });
     }
 
     private void clickLiveChannel(int position) {
@@ -783,8 +805,9 @@ public class LiveActivity extends BaseActivity {
             loadProxyLives(list.get(0).getGroupName());
         }
         else {
-            liveChannelGroupList.clear();
-            liveChannelGroupList.addAll(list);
+            sourceChannelGroups.clear();
+            sourceChannelGroups.addAll(list);
+            rebuildChannelGroups();
             showSuccess();
             initLiveState();
         }
@@ -821,8 +844,9 @@ public class LiveActivity extends BaseActivity {
                     finish();
                     return;
                 }
-                liveChannelGroupList.clear();
-                liveChannelGroupList.addAll(list);
+                sourceChannelGroups.clear();
+                sourceChannelGroups.addAll(list);
+                rebuildChannelGroups();
 
                 mHandler.post(new Runnable() {
                     @Override
@@ -985,6 +1009,146 @@ public class LiveActivity extends BaseActivity {
             return liveChannelGroupList.get(groupIndex).getLiveChannels();
         } else {
             return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 用「我的收藏」+ 订阅源原始分组重建展示用分组列表。
+     * 收藏分组放在最前面（参考 FongMi TV 的频道收藏做法），并把每个分组的
+     * groupIndex 重排成它在列表中的位置，保证 getLiveChannels(index) 等原有逻辑一致。
+     */
+    private void rebuildChannelGroups() {
+        liveChannelGroupList.clear();
+        int startIndex = 0;
+        ArrayList<String> favorites = LiveFavoriteStore.getAll();
+        if (!favorites.isEmpty()) {
+            ArrayList<LiveChannelItem> favoriteItems = new ArrayList<>();
+            for (LiveChannelGroup group : sourceChannelGroups) {
+                for (LiveChannelItem item : group.getLiveChannels()) {
+                    if (favorites.contains(item.getChannelName())) {
+                        favoriteItems.add(copyChannelForFavorite(item, favoriteItems.size()));
+                    }
+                }
+            }
+            if (!favoriteItems.isEmpty()) {
+                LiveChannelGroup favoriteGroup = new LiveChannelGroup();
+                favoriteGroup.setGroupName(FAVORITE_GROUP_NAME);
+                favoriteGroup.setGroupPassword("");
+                favoriteGroup.setLiveChannels(favoriteItems);
+                favoriteGroup.setGroupIndex(0);
+                liveChannelGroupList.add(favoriteGroup);
+                startIndex = 1;
+            }
+        }
+        for (int i = 0; i < sourceChannelGroups.size(); i++) {
+            LiveChannelGroup group = sourceChannelGroups.get(i);
+            group.setGroupIndex(startIndex + i);
+            liveChannelGroupList.add(group);
+        }
+    }
+
+    /** 收藏分组里的频道是独立副本，避免影响原分组的选中态与线路索引 */
+    private LiveChannelItem copyChannelForFavorite(LiveChannelItem src, int index) {
+        LiveChannelItem item = new LiveChannelItem();
+        item.setChannelIndex(index);
+        item.setChannelNum(index + 1);
+        item.setChannelName(src.getChannelName());
+        item.setChannelUrls(new ArrayList<>(src.getChannelUrls()));
+        item.setChannelSourceNames(new ArrayList<>(src.getChannelSourceNames()));
+        item.setSourceIndex(0);
+        return item;
+    }
+
+    /** 切换某个频道的收藏状态（星标点击 / 长按频道行都会调用） */
+    public void toggleFavoriteChannel(int position) {
+        int groupIndex = liveChannelGroupAdapter.getSelectedGroupIndex();
+        if (groupIndex < 0 || groupIndex >= liveChannelGroupList.size()) {
+            groupIndex = currentChannelGroupIndex;
+        }
+        if (groupIndex < 0 || groupIndex >= liveChannelGroupList.size()) return;
+        ArrayList<LiveChannelItem> channels = getLiveChannels(groupIndex);
+        if (position < 0 || position >= channels.size()) return;
+        String channelName = channels.get(position).getChannelName();
+        boolean added = LiveFavoriteStore.toggle(channelName);
+        ToastUtils.showShort(added ? "已收藏：" + channelName : "已取消收藏：" + channelName);
+        refreshGroupsAfterFavoriteChange();
+    }
+
+    /**
+     * 收藏变更后重建分组与频道列表：不打断正在播放的画面，只同步选中态。
+     */
+    private void refreshGroupsAfterFavoriteChange() {
+        String groupName = "";
+        if (currentChannelGroupIndex >= 0 && currentChannelGroupIndex < liveChannelGroupList.size()) {
+            groupName = liveChannelGroupList.get(currentChannelGroupIndex).getGroupName();
+        }
+        String channelName = currentLiveChannelItem != null
+                ? currentLiveChannelItem.getChannelName()
+                : Hawk.get(HawkConfig.LIVE_CHANNEL, "");
+        int sourceIndex = currentLiveChannelItem != null ? currentLiveChannelItem.getSourceIndex() : 0;
+
+        rebuildChannelGroups();
+        liveChannelGroupAdapter.setNewData(liveChannelGroupList);
+        liveChannelGroupAdapter.setSelectedGroupIndex(-1);
+
+        // 优先回到原分组，原分组消失（取消收藏后「我的收藏」被移除）则按频道名重新定位
+        int targetGroup = -1;
+        int targetChannel = -1;
+        for (int i = 0; i < liveChannelGroupList.size(); i++) {
+            if (liveChannelGroupList.get(i).getGroupName().equals(groupName)) {
+                targetGroup = i;
+                break;
+            }
+        }
+        if (targetGroup >= 0) {
+            ArrayList<LiveChannelItem> channels = getLiveChannels(targetGroup);
+            for (int i = 0; i < channels.size(); i++) {
+                if (channels.get(i).getChannelName().equals(channelName)) {
+                    targetChannel = i;
+                    break;
+                }
+            }
+        }
+        if (targetChannel < 0) {
+            targetGroup = -1;
+            for (int i = 0; i < liveChannelGroupList.size() && targetGroup < 0; i++) {
+                ArrayList<LiveChannelItem> channels = getLiveChannels(i);
+                for (int j = 0; j < channels.size(); j++) {
+                    if (channels.get(j).getChannelName().equals(channelName)) {
+                        targetGroup = i;
+                        targetChannel = j;
+                        break;
+                    }
+                }
+            }
+        }
+        if (targetGroup < 0) {
+            targetGroup = 0;
+            targetChannel = 0;
+        }
+        ArrayList<LiveChannelItem> channels = getLiveChannels(targetGroup);
+        if (channels.isEmpty()) {
+            return;
+        }
+        if (targetChannel < 0 || targetChannel >= channels.size()) {
+            targetChannel = 0;
+        }
+        LiveChannelItem playingItem = channels.get(targetChannel);
+        if (sourceIndex >= 0 && sourceIndex < playingItem.getSourceNum()) {
+            playingItem.setSourceIndex(sourceIndex);
+        }
+        currentChannelGroupIndex = targetGroup;
+        currentLiveChannelIndex = targetChannel;
+        currentLiveChannelItem = playingItem;
+        channel_Name = playingItem;
+
+        liveChannelGroupAdapter.setSelectedGroupIndex(targetGroup);
+        liveChannelItemAdapter.setNewData(channels);
+        liveChannelItemAdapter.setSelectedChannelIndex(targetChannel);
+        try {
+            mChannelGroupView.scrollToPosition(targetGroup);
+            mLiveChannelView.smoothScrollToPosition(targetChannel);
+        } catch (Throwable ignored) {
         }
     }
 

@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:tools="http://schemas.android.com/tools"
-    android:padding="10dp"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="10dp"
     android:focusable="true"
     android:focusableInTouchMode="false"
     android:orientation="horizontal"
-    android:gravity="center"
+    android:gravity="center_vertical"
     >
 
     <TextView
@@ -24,13 +26,25 @@
 
     <TextView
         android:id="@+id/tvChannelName"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:ellipsize="marquee"
+        android:layout_weight="1"
+        android:ellipsize="end"
         android:marqueeRepeatLimit="marquee_forever"
         android:singleLine="true"
-        android:layout_marginStart="6dp"
+        android:layout_marginStart="10dp"
         android:textColor="@color/text_foreground"
-        android:layout_marginLeft="14dp"
         tools:text="CCTV1"/>
+
+    <!-- 收藏星标：点击切换收藏，未收藏时是空心淡显，收藏后实心高亮 -->
+    <ImageView
+        android:id="@+id/ivFavorite"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginStart="4dp"
+        android:clickable="true"
+        android:focusable="false"
+        android:padding="8dp"
+        android:src="@drawable/ic_live_star_outline"
+        app:tint="@color/nav_unselect" />
 </LinearLayout>
