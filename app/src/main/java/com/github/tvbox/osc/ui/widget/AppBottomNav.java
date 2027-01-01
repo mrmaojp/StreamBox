@@ -151,7 +151,6 @@ public class AppBottomNav extends LinearLayout {
             int color = selected ? colorSelected : colorNormal;
             iconViews[i].setColorFilter(color);
             labelViews[i].setTextColor(color);
-            labelViews[i].getPaint().setFakeBoldText(selected);
             cells[i].setBackground(selected ? buildPill() : null);
         }
     }
