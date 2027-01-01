@@ -3,6 +3,8 @@ package com.github.tvbox.osc.ui.widget;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -22,7 +24,8 @@ import com.github.tvbox.osc.ui.activity.MainActivity;
  * 应用底部导航（首页 / 直播 / 我的）：
  * 不用 Material 的 BottomNavigationView，因为它会给“选中项”套上一套字号/图标变化，
  * 点直播进入播放页时那个“变大”的观感就是它造成的。
- * 这里三个入口的图标尺寸、字号、位置完全固定，选中与否只改变颜色，不会有任何缩放或位移。
+ * 这里三个入口的图标尺寸、字号、位置完全固定，选中与否只改变颜色和背后的胶囊底色，
+ * 不会有任何缩放或位移。
  */
 public class AppBottomNav extends LinearLayout {
 
@@ -37,10 +40,13 @@ public class AppBottomNav extends LinearLayout {
             R.drawable.ic_nav_home, R.drawable.ic_nav_live, R.drawable.ic_nav_my
     };
 
+    private final LinearLayout[] cells = new LinearLayout[TAB_COUNT];
     private final ImageView[] iconViews = new ImageView[TAB_COUNT];
     private final TextView[] labelViews = new TextView[TAB_COUNT];
     private final int colorSelected;
     private final int colorNormal;
+    private final int colorPrimary;
+    private final int colorPrimaryEnd;
     private int selectedOrder = 0;
     private boolean livePageMode;
     private OnTabSelectedListener tabSelectedListener;
@@ -55,20 +61,26 @@ public class AppBottomNav extends LinearLayout {
 
     public AppBottomNav(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        colorSelected = ContextCompat.getColor(context, R.color.colorPrimary);
+        colorSelected = ContextCompat.getColor(context, R.color.color_FFFFFF);
         colorNormal = ContextCompat.getColor(context, R.color.gray_darker);
-        Activity host = findHostActivity(context);
-        livePageMode = host != null && "LiveActivity".equals(host.getClass().getSimpleName());
+        colorPrimary = ContextCompat.getColor(context, R.color.colorPrimary);
+        colorPrimaryEnd = Color.parseColor("#7C5CFF");
+        livePageMode = findHostActivity(context) != null
+                && "LiveActivity".equals(findHostActivity(context).getClass().getSimpleName());
         initViews();
     }
 
     private void initViews() {
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
+        int padH = dp(8);
+        setPadding(padH, dp(7), padH, dp(7));
         for (int i = 0; i < TAB_COUNT; i++) {
             final int order = TAB_ORDERS[i];
             LinearLayout cell = new LinearLayout(getContext());
             LayoutParams cellParams = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
+            cellParams.leftMargin = dp(3);
+            cellParams.rightMargin = dp(3);
             cell.setLayoutParams(cellParams);
             cell.setOrientation(VERTICAL);
             cell.setGravity(Gravity.CENTER);
@@ -82,7 +94,7 @@ public class AppBottomNav extends LinearLayout {
             });
 
             ImageView icon = new ImageView(getContext());
-            icon.setLayoutParams(new LayoutParams(dp(24), dp(24)));
+            icon.setLayoutParams(new LayoutParams(dp(22), dp(22)));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             icon.setImageResource(TAB_ICONS[i]);
             cell.addView(icon);
@@ -92,11 +104,12 @@ public class AppBottomNav extends LinearLayout {
             labelParams.topMargin = dp(2);
             label.setLayoutParams(labelParams);
             label.setText(TAB_TITLES[i]);
-            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
             label.setIncludeFontPadding(false);
             label.setSingleLine(true);
             cell.addView(label);
 
+            cells[i] = cell;
             iconViews[i] = icon;
             labelViews[i] = label;
             addView(cell);
@@ -124,7 +137,7 @@ public class AppBottomNav extends LinearLayout {
     }
 
     /**
-     * 选中某个入口，只改颜色；直播页固定选中直播。
+     * 选中某个入口：只改颜色和胶囊底色；直播页固定选中直播。
      */
     public void selectTab(int order) {
         if (selectedOrder == order) return;
@@ -138,7 +151,19 @@ public class AppBottomNav extends LinearLayout {
             int color = selected ? colorSelected : colorNormal;
             iconViews[i].setColorFilter(color);
             labelViews[i].setTextColor(color);
+            labelViews[i].getPaint().setFakeBoldText(selected);
+            cells[i].setBackground(selected ? buildPill() : null);
         }
+    }
+
+    /**
+     * 选中项的渐变胶囊底：主色 -> 紫色，16dp 圆角
+     */
+    private GradientDrawable buildPill() {
+        GradientDrawable pill = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{colorPrimary, colorPrimaryEnd});
+        pill.setCornerRadius(dp(16));
+        return pill;
     }
 
     private int dp(float value) {
