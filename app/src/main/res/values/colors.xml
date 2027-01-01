@@ -4,6 +4,23 @@
 
     <!--应用的主要色调,actionBar默认使用该颜色,Toolbar导航栏的底色-->
     <color name="colorPrimary">#567df4</color>
+
+    <!-- ===== 设计基线 token（UI 美化） ===== -->
+    <color name="brand_primary">#567DF4</color>
+    <color name="brand_primary_2">#7C5CFF</color>
+    <color name="brand_accent">#22D3A5</color>
+    <color name="page_bg">#EEF1F8</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="nav_unselect">#94A3B8</color>
+    <color name="chip_bg">#FFFFFF</color>
+    <color name="chip_stroke">#E4EAF6</color>
+    <color name="white_20">#33FFFFFF</color>
+    <color name="white_35">#59FFFFFF</color>
+    <color name="white_85">#D9FFFFFF</color>
+    <color name="pill_dark">#B3000000</color>
+    <color name="bubble_bg">#EEF2FF</color>
     <!--CheckBox,RadioButton,SwitchCompat等一般控件的选中效果默认采用该颜色-->
     <color name="colorAccent">#3e4fb1</color>
     <!--    默认window窗口(activity)背景颜色-->
