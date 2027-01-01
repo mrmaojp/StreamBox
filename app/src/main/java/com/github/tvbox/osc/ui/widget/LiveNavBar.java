@@ -19,7 +19,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 /**
  * 直播页底部的导航栏：直播页是独立的播放页，这里重复一份「首页 / 直播 / 我的」入口，
  * 保证进入直播后底部入口仍然在。点首页或我的时先记下目标页签，再关闭直播页，
- * 回到主界面后由 MainActivity 自动切到对应页签。
+ * 回到主界面后由 MainActivity 自动切到对应页签（切换动画关掉，避免底部栏闪一下）。
  */
 public class LiveNavBar extends BottomNavigationView {
 
@@ -63,6 +63,7 @@ public class LiveNavBar extends BottomNavigationView {
                     return false;
                 }
                 MainActivity.setPendingNavTab(order == 0 ? 0 : 2);
+                activity.overridePendingTransition(0, 0);
                 activity.finish();
                 return true;
             }

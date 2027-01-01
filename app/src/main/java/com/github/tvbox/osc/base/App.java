@@ -1,7 +1,11 @@
 package com.github.tvbox.osc.base;
 
+import android.app.Activity;
+import android.app.Application;
+import android.os.Bundle;
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
 import androidx.multidex.MultiDexApplication;
 
 import com.github.catvod.crawler.JsLoader;
@@ -12,6 +16,7 @@ import com.github.tvbox.osc.callback.EmptyCallback;
 import com.github.tvbox.osc.callback.LoadingCallback;
 import com.github.tvbox.osc.data.AppDataManager;
 import com.github.tvbox.osc.server.ControlManager;
+import com.github.tvbox.osc.ui.activity.LiveActivity;
 import com.github.tvbox.osc.ui.activity.MainActivity;
 import com.github.tvbox.osc.util.EpgUtil;
 import com.github.tvbox.osc.util.FileUtils;
@@ -20,11 +25,12 @@ import com.github.tvbox.osc.util.LOG;
 import com.github.tvbox.osc.util.OkGoHelper;
 import com.github.tvbox.osc.util.PlayerHelper;
 import com.github.tvbox.osc.util.Utils;
+import com.gyf.immersionbar.BarHide;
+import com.gyf.immersionbar.ImmersionBar;
 import com.kingja.loadsir.core.LoadSir;
 import com.orhanobut.hawk.Hawk;
 import com.p2p.P2PClass;
 import com.whl.quickjs.android.QuickJSLoader;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -73,6 +79,55 @@ public class App extends MultiDexApplication {
         FileUtils.cleanPlayerCache();
         initCrashConfig();
         Utils.initTheme();
+        initLiveActivityImmersive();
+    }
+
+    /**
+     * 直播页是老的沉浸式播放页，它自己会把系统导航条隐藏，导致从首页切过去时
+     * 底部（含底部导航栏）整体跳动、看起来像闪了一下。
+     * 这里在页面 resume 后把沉浸式配置改回与首页一致：不隐藏系统栏、状态栏字体颜色一致，
+     * 让两个页面的底边几何完全对齐。
+     */
+    private void initLiveActivityImmersive() {
+        registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            @Override
+            public void onActivityCreated(@NonNull Activity activity, Bundle savedInstanceState) {
+            }
+
+            @Override
+            public void onActivityStarted(@NonNull Activity activity) {
+            }
+
+            @Override
+            public void onActivityResumed(@NonNull Activity activity) {
+                if (!(activity instanceof LiveActivity)) return;
+                try {
+                    ImmersionBar.with(activity)
+                            .fitsSystemWindows(true)
+                            .statusBarDarkFont(!Utils.isDarkTheme())
+                            .navigationBarColor(R.color.white)
+                            .hideBar(BarHide.FLAG_SHOW_BAR)
+                            .init();
+                } catch (Throwable ignored) {
+                }
+            }
+
+            @Override
+            public void onActivityPaused(@NonNull Activity activity) {
+            }
+
+            @Override
+            public void onActivityStopped(@NonNull Activity activity) {
+            }
+
+            @Override
+            public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle outState) {
+            }
+
+            @Override
+            public void onActivityDestroyed(@NonNull Activity activity) {
+            }
+        });
     }
 
     private void initParams() {
