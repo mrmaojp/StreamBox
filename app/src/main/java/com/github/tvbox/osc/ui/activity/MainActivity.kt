@@ -24,6 +24,8 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
     var useCacheConfig = false
     private var exitTime = 0L
     private var loadingLive = false
+    // 当前选中的页签 order（0 首页，2 我的），直播不进选中态
+    private var currentTab = 0
 
     override fun init() {
 
@@ -39,14 +41,21 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             }
         }
 
+        // 直播不是 ViewPager 里的页签（点它直接进独立播放页），
+        // 所以不让它在底栏进入选中态，否则点下去的瞬间图标会按选中态放大一下
+        mBinding.bottomNav.menu.findItem(R.id.navigation_live)?.isCheckable = false
+
         mBinding.bottomNav.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
             when (menuItem.order) {
                 1 -> { // 直播页是独立的播放页（带频道列表、EPG、投屏、设置），点页签直接进，底部导航在直播页里同样保留
                     openLive()
+                    // 恢复当前页签的选中态，直播项保持不选中
+                    mBinding.bottomNav.menu.getItem(if (currentTab == 0) 0 else 2).isChecked = true
                     false
                 }
                 else -> {
                     hideLiveEmpty()
+                    currentTab = menuItem.order
                     mBinding.vp.setCurrentItem(if (menuItem.order == 0) 0 else 1, false)
                     true
                 }
@@ -54,6 +63,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         }
         mBinding.vp.addOnPageChangeListener(object : SimpleOnPageChangeListener() {
             override fun onPageSelected(position: Int) {
+                currentTab = if (position == 0) 0 else 2
                 mBinding.bottomNav.menu.getItem(if (position == 0) 0 else 2).setChecked(true)
             }
         })
@@ -68,6 +78,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             pendingNavTab = -1
             hideLiveEmpty()
             mBinding.vp.setCurrentItem(if (tab == 0) 0 else 1, false)
+            currentTab = tab
             mBinding.bottomNav.menu.getItem(tab).setChecked(true)
         }
     }
@@ -125,11 +136,14 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         if (mBinding.liveEmptyView.visibility == View.VISIBLE) {
             hideLiveEmpty()
             mBinding.vp.setCurrentItem(0, false)
+            currentTab = 0
             mBinding.bottomNav.menu.getItem(0).isChecked = true
             return
         }
         if (mBinding.vp.currentItem != 0) {
             mBinding.vp.setCurrentItem(0, false)
+            currentTab = 0
+            mBinding.bottomNav.menu.getItem(0).isChecked = true
             return
         }
         val homeFragment = fragments[0] as HomeFragment
