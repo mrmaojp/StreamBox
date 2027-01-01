@@ -1,7 +1,10 @@
 package com.github.tvbox.osc.ui.activity
 
+import android.content.pm.ActivityInfo
 import android.os.Process
 import android.view.MenuItem
+import android.view.View
+import android.view.WindowManager
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
@@ -43,13 +46,18 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         mBinding.vp.addOnPageChangeListener(object : SimpleOnPageChangeListener() {
             override fun onPageSelected(position: Int) {
                 mBinding.bottomNav.menu.getItem(position).setChecked(true)
-                // 直播页切走时暂停播放，切回来再继续，避免后台出声
+                // 直播页在切走时暂停播放，切回来再继续，避免后台出声
                 (fragments[1] as LiveFragment).onTabSelected(position == 1)
             }
         })
     }
 
     override fun onBackPressed() {
+        val liveFragment = fragments[1] as LiveFragment
+        if (mBinding.vp.currentItem == 1 && liveFragment.isFullscreen) { // 直播全屏时先退出全屏
+            liveFragment.exitFullscreen()
+            return
+        }
         if (mBinding.vp.currentItem != 0) {
             mBinding.vp.currentItem = 0
             return
@@ -73,6 +81,20 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             }
         } else {
             confirmExit()
+        }
+    }
+
+    /**
+     * 直播页进入/退出全屏：同一套直播布局，只是收起底部导航并横屏、隐藏状态栏
+     */
+    fun setLiveFullscreen(on: Boolean) {
+        mBinding.bottomNav.visibility = if (on) View.GONE else View.VISIBLE
+        if (on) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
 
