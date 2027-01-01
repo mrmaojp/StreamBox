@@ -1,8 +1,10 @@
 package com.github.tvbox.osc.ui.fragment;
 
 import android.net.Uri;
+import android.text.TextUtils;
 import android.util.Base64;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -15,7 +17,8 @@ import com.github.tvbox.osc.bean.LiveChannelGroup;
 import com.github.tvbox.osc.bean.LiveChannelItem;
 import com.github.tvbox.osc.bean.LivePlayerManager;
 import com.github.tvbox.osc.databinding.FragmentLiveBinding;
-import com.github.tvbox.osc.ui.activity.LiveActivity;
+import com.github.tvbox.osc.ui.activity.MainActivity;
+import com.github.tvbox.osc.ui.activity.SettingActivity;
 import com.github.tvbox.osc.ui.adapter.LiveChannelGroupNewAdapter;
 import com.github.tvbox.osc.ui.adapter.LiveChannelItemNewAdapter;
 import com.github.tvbox.osc.ui.adapter.LiveSourceAdapter;
@@ -36,6 +39,7 @@ import java.util.List;
 
 /**
  * 底部导航「直播」页：上方播放，下方三列（分类 / 频道 / 线路），点频道切台、点线路切源。
+ * 全屏是同一套布局的另一种状态：收起三列、播放区铺满整屏并横屏，右上角按钮变为退出全屏。
  */
 public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
 
@@ -55,14 +59,15 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
     private boolean active = false;
     private boolean playing = false;
     private boolean loading = false;
+    private boolean fullscreen = false;
     private String loadedKey = "";
+    private int normalVideoHeight = 0;
 
     @Override
     protected void init() {
         int screenWidth = ScreenUtils.getScreenWidth();
-        if (screenWidth > 0) {
-            mBinding.videoContainer.getLayoutParams().height = screenWidth * 9 / 16;
-        }
+        normalVideoHeight = screenWidth > 0 ? screenWidth * 9 / 16 : 200;
+        applyVideoHeight(normalVideoHeight);
 
         groupAdapter = new LiveChannelGroupNewAdapter();
         mBinding.rvLiveGroup.setLayoutManager(new LinearLayoutManager(mContext));
@@ -98,7 +103,9 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
             }
         });
 
-        mBinding.ivLiveFullscreen.setOnClickListener(v -> openFullScreen());
+        mBinding.ivLiveFullscreen.setOnClickListener(v -> toggleFullscreen());
+        mBinding.tvLiveRefresh.setOnClickListener(v -> reloadLives());
+        mBinding.tvLiveSettings.setOnClickListener(v -> jumpActivity(SettingActivity.class));
 
         playerManager.init(mBinding.vLiveVideo);
         viewReady = true;
@@ -121,11 +128,61 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
                 restoreLastChannel();
             }
         } else {
+            if (fullscreen) exitFullscreen();
             if (playing) {
                 mBinding.vLiveVideo.pause();
             }
         }
     }
+
+    /* ---------------- 全屏（同一套布局内切换状态） ---------------- */
+
+    public boolean isFullscreen() {
+        return fullscreen;
+    }
+
+    public void enterFullscreen() {
+        if (fullscreen || !viewReady) return;
+        fullscreen = true;
+        mBinding.livePanel.setVisibility(View.GONE);
+        applyVideoHeight(ViewGroup.LayoutParams.MATCH_PARENT);
+        mBinding.ivLiveFullscreen.setImageResource(R.drawable.ic_live_fullscreen_exit);
+        notifyActivityFullscreen(true);
+    }
+
+    public void exitFullscreen() {
+        if (!fullscreen) return;
+        fullscreen = false;
+        if (viewReady) {
+            mBinding.livePanel.setVisibility(View.VISIBLE);
+            applyVideoHeight(normalVideoHeight);
+            mBinding.ivLiveFullscreen.setImageResource(R.drawable.ic_live_fullscreen);
+        }
+        notifyActivityFullscreen(false);
+    }
+
+    private void toggleFullscreen() {
+        if (fullscreen) {
+            exitFullscreen();
+        } else {
+            enterFullscreen();
+        }
+    }
+
+    private void applyVideoHeight(int height) {
+        ViewGroup.LayoutParams params = mBinding.videoContainer.getLayoutParams();
+        if (params.height == height) return;
+        params.height = height;
+        mBinding.videoContainer.setLayoutParams(params);
+    }
+
+    private void notifyActivityFullscreen(boolean on) {
+        if (mActivity instanceof MainActivity) {
+            ((MainActivity) mActivity).setLiveFullscreen(on);
+        }
+    }
+
+    /* ---------------- 频道数据 ---------------- */
 
     private void refreshIfNeeded() {
         if (loading) return;
@@ -138,10 +195,10 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
         List<LiveChannelGroup> list = ApiConfig.get().getChannelGroupList();
         if (list.isEmpty()) {
             showTip("暂无直播频道\n请先在「设置」中配置直播源");
+            setRefreshEnabled(true);
             return;
         }
-        if (list.size() == 1 && list.get(0).getGroupName() != null
-                && list.get(0).getGroupName().startsWith("http://127.0.0.1")) {
+        if (isProxyGroup(list)) {
             loadProxyLives(list.get(0).getGroupName());
             return;
         }
@@ -149,8 +206,13 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
     }
 
     /**
-     * 直播接口模式下，分组名是一个本地代理地址，需要再从地址里解析出真实的 txt 频道列表
+     * 直播源是 txt 接口时，分组名是一个本地代理地址，真正的 txt 地址编码在 ext 里
      */
+    private boolean isProxyGroup(List<LiveChannelGroup> list) {
+        return list.size() == 1 && list.get(0).getGroupName() != null
+                && list.get(0).getGroupName().startsWith("http://127.0.0.1");
+    }
+
     private void loadProxyLives(String url) {
         String realUrl;
         try {
@@ -159,6 +221,12 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
                     Base64.DEFAULT | Base64.URL_SAFE | Base64.NO_WRAP), "UTF-8");
         } catch (Throwable th) {
             showTip("暂无直播频道\n请先在「设置」中配置直播源");
+            setRefreshEnabled(true);
+            return;
+        }
+        if (TextUtils.isEmpty(realUrl)) {
+            showTip("暂无直播频道\n请先在「设置」中配置直播源");
+            setRefreshEnabled(true);
             return;
         }
         showTip("正在加载直播频道…");
@@ -178,7 +246,8 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
                 ApiConfig.get().loadLives(livesArray);
                 List<LiveChannelGroup> list = ApiConfig.get().getChannelGroupList();
                 if (list.isEmpty()) {
-                    showTip("暂无直播频道\n请先在「设置」中配置直播源");
+                    showTip("直播源里没有解析到频道\n请检查直播源内容是否有效，或换一个源后刷新");
+                    setRefreshEnabled(true);
                     return;
                 }
                 applyGroups(list);
@@ -188,9 +257,31 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
             public void onError(Response<String> response) {
                 super.onError(response);
                 loading = false;
-                showTip("直播频道加载失败\n请检查网络或直播源是否可用");
+                showTip("直播频道加载失败\n请检查网络或直播源是否可用，然后点刷新重试");
+                setRefreshEnabled(true);
             }
         });
+    }
+
+    /**
+     * 空态里的「刷新直播源」：按当前设置里的直播源地址重新拉一次频道
+     */
+    private void reloadLives() {
+        if (loading) return;
+        setRefreshEnabled(false);
+        String liveURL = Hawk.get(HawkConfig.LIVE_URL, "");
+        if (TextUtils.isEmpty(liveURL)) {
+            if (!ApiConfig.get().getChannelGroupList().isEmpty()) {
+                loadChannelGroups();
+                return;
+            }
+            showTip("还没有填写直播源地址\n点下方「去设置里填写直播源」，填好再回来刷新");
+            setRefreshEnabled(true);
+            return;
+        }
+        String ext = Base64.encodeToString(liveURL.getBytes(),
+                Base64.DEFAULT | Base64.URL_SAFE | Base64.NO_WRAP);
+        loadProxyLives("http://127.0.0.1:9978/proxy?do=live&type=txt&ext=" + ext);
     }
 
     private void applyGroups(List<LiveChannelGroup> list) {
@@ -198,6 +289,7 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
         channelGroupList.addAll(list);
         loadedKey = buildKey(channelGroupList);
         mBinding.llLiveTip.setVisibility(View.GONE);
+        setRefreshEnabled(true);
         groupAdapter.setNewData(channelGroupList);
         groupAdapter.setSelectedGroupIndex(-1);
         restoreLastChannel();
@@ -253,6 +345,7 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
             currentChannelItem = null;
             playing = false;
             showTip("该分类下暂无频道");
+            setRefreshEnabled(true);
             return;
         }
         selectChannel(channelIndex < channels.size() ? Math.max(channelIndex, 0) : 0);
@@ -320,13 +413,6 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
         playing = true;
     }
 
-    private void openFullScreen() {
-        if (currentChannelItem != null) {
-            Hawk.put(HawkConfig.LIVE_CHANNEL, currentChannelItem.getChannelName());
-        }
-        jumpActivity(LiveActivity.class);
-    }
-
     private void showPasswordDialog(int groupIndex, int channelIndex) {
         LivePasswordDialog dialog = new LivePasswordDialog(mActivity);
         dialog.setOnListener(new LivePasswordDialog.OnListener() {
@@ -351,6 +437,11 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
     private void showTip(String text) {
         mBinding.tvLiveTip.setText(text);
         mBinding.llLiveTip.setVisibility(View.VISIBLE);
+    }
+
+    private void setRefreshEnabled(boolean enabled) {
+        mBinding.tvLiveRefresh.setEnabled(enabled);
+        mBinding.tvLiveRefresh.setAlpha(enabled ? 1f : 0.5f);
     }
 
     private int firstNoPasswordGroup() {
@@ -393,6 +484,10 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
 
     @Override
     public void onDestroyView() {
+        if (fullscreen) {
+            fullscreen = false;
+            notifyActivityFullscreen(false);
+        }
         if (viewReady) {
             playing = false;
             mBinding.vLiveVideo.release();
