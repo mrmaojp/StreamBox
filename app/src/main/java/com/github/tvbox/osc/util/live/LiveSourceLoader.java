@@ -9,6 +9,7 @@ import com.github.tvbox.osc.api.ApiConfig;
 import com.github.tvbox.osc.bean.LiveChannelGroup;
 import com.github.tvbox.osc.util.HawkConfig;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonParser;
 import com.lzy.okgo.OkGo;
 import com.lzy.okgo.callback.AbsCallback;
 import com.lzy.okgo.model.Response;
@@ -22,13 +23,19 @@ import java.util.List;
  * 直播源预加载器。
  * 老直播页 LiveActivity 直接信任 ApiConfig 里的频道列表：
  * 列表为空就 Toast 后 finish，拉取 txt 时也没有 onError，网络一抖就永远停在 loading。
- * 这里在进入直播页之前先把 txt 直播源拉下来、解析并塞进 ApiConfig，
- * 带重试和明确失败原因，进页面后就不会再出现「刷不出直播源」。
+ * 这里在进入直播页之前先把直播源准备好：
+ * 1) 有本地缓存（同一地址、24 小时内）先用缓存秒开，再在后台静默更新缓存；
+ * 2) 没有缓存就拉网络，带重试和明确的失败原因。
  */
 public class LiveSourceLoader {
 
     private static final int MAX_RETRY = 2;
     private static final int RETRY_DELAY = 1200;
+    private static final long CACHE_TTL = 24 * 60 * 60 * 1000L;
+
+    private static final String CACHE_URL = "live_source_cache_url";
+    private static final String CACHE_JSON = "live_source_cache_json";
+    private static final String CACHE_TIME = "live_source_cache_time";
 
     public interface Callback {
         void onResult(boolean success, String message);
@@ -52,6 +59,35 @@ public class LiveSourceLoader {
         } catch (Throwable th) {
             return "";
         }
+    }
+
+    private static void saveCache(String url, String json) {
+        try {
+            if (url == null || url.isEmpty() || json == null || json.isEmpty()) return;
+            Hawk.put(CACHE_URL, url);
+            Hawk.put(CACHE_JSON, json);
+            Hawk.put(CACHE_TIME, System.currentTimeMillis());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static String getCacheJson(String url) {
+        try {
+            String cacheUrl = Hawk.get(CACHE_URL, "");
+            String json = Hawk.get(CACHE_JSON, "");
+            Long time = Hawk.get(CACHE_TIME, 0L);
+            if (url == null || !url.equals(cacheUrl) || json == null || json.isEmpty()) return "";
+            if (time == null || System.currentTimeMillis() - time > CACHE_TTL) return "";
+            return json;
+        } catch (Throwable th) {
+            return "";
+        }
+    }
+
+    private static JsonArray parseTxt(String body) {
+        LinkedHashMap<String, LinkedHashMap<String, ArrayList<String>>> linkedHashMap = new LinkedHashMap<>();
+        TxtSubscribe.parse(linkedHashMap, body);
+        return TxtSubscribe.live2JsonArray(linkedHashMap);
     }
 
     private static class Task {
@@ -102,7 +138,55 @@ public class LiveSourceLoader {
                 hawkUrl = "http://" + hawkUrl;
             }
             liveUrl = hawkUrl;
+
+            //先用缓存秒开，再去后台更新，下次进来就是最新的
+            String cacheJson = getCacheJson(liveUrl);
+            if (!cacheJson.isEmpty() && applyJson(cacheJson)) {
+                finish(true, null);
+                refreshCacheAsync();
+                return;
+            }
             fetch();
+        }
+
+        private boolean applyJson(String json) {
+            try {
+                JsonArray livesArray = new JsonParser().parse(json).getAsJsonArray();
+                ApiConfig.get().loadLives(livesArray);
+                List<LiveChannelGroup> groups = ApiConfig.get().getChannelGroupList();
+                return groups != null && !groups.isEmpty();
+            } catch (Throwable th) {
+                return false;
+            }
+        }
+
+        private void refreshCacheAsync() {
+            OkGo.<String>get(liveUrl).execute(new AbsCallback<String>() {
+
+                @Override
+                public String convertResponse(okhttp3.Response response) throws Throwable {
+                    if (response.body() == null) return "";
+                    return response.body().string();
+                }
+
+                @Override
+                public void onSuccess(Response<String> response) {
+                    final String body = response.body();
+                    if (body == null || body.trim().isEmpty()) return;
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                JsonArray livesArray = parseTxt(body);
+                                if (livesArray != null && livesArray.size() > 0) {
+                                    saveCache(liveUrl, livesArray.toString());
+                                }
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    }).start();
+                }
+            });
         }
 
         private void fetch() {
@@ -143,10 +227,9 @@ public class LiveSourceLoader {
                 retryOrFail("直播源内容为空");
                 return;
             }
+            JsonArray livesArray;
             try {
-                LinkedHashMap<String, LinkedHashMap<String, ArrayList<String>>> linkedHashMap = new LinkedHashMap<>();
-                TxtSubscribe.parse(linkedHashMap, body);
-                JsonArray livesArray = TxtSubscribe.live2JsonArray(linkedHashMap);
+                livesArray = parseTxt(body);
                 ApiConfig.get().loadLives(livesArray);
             } catch (Throwable th) {
                 retryOrFail("直播源解析失败（" + th.getClass().getSimpleName() + "）");
@@ -156,6 +239,9 @@ public class LiveSourceLoader {
             if (groups == null || groups.isEmpty()) {
                 retryOrFail("直播源里没有解析到可用频道");
                 return;
+            }
+            if (livesArray != null && livesArray.size() > 0) {
+                saveCache(liveUrl, livesArray.toString());
             }
             finish(true, null);
         }
