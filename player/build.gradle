@@ -17,10 +17,6 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-
-        releaseSimon.initWith(release)
-        releaseSimon {
-        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8

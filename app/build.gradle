@@ -42,22 +42,41 @@ android {
         exclude 'META-INF/DEPENDENCIES'
     }
 
+    // 签名配置：优先读根目录 keystore.properties（可自定义自己的签名），
+    // 否则用仓库根目录的 TVBoxOSC.jks；两者都不存在时不做签名，避免构建直接失败
+    def keystorePropsFile = rootProject.file('keystore.properties')
+    def defaultKeystore = rootProject.file('TVBoxOSC.jks')
+    def hasSigning = keystorePropsFile.exists() || defaultKeystore.exists()
+
     signingConfigs {
         config {
-            keyAlias 'TVBoxOSC'
-            keyPassword 'TVBoxOSC'
-            storeFile file('..\\TVBoxOSC.jks')
-            storePassword 'TVBoxOSC'
+            if (keystorePropsFile.exists()) {
+                def props = new Properties()
+                keystorePropsFile.withInputStream { props.load(it) }
+                storeFile rootProject.file(props.getProperty('storeFile', 'TVBoxOSC.jks'))
+                storePassword props.getProperty('storePassword', 'TVBoxOSC')
+                keyAlias props.getProperty('keyAlias', 'TVBoxOSC')
+                keyPassword props.getProperty('keyPassword', 'TVBoxOSC')
+            } else {
+                storeFile defaultKeystore
+                storePassword 'TVBoxOSC'
+                keyAlias 'TVBoxOSC'
+                keyPassword 'TVBoxOSC'
+            }
         }
     }
 
     buildTypes {
         debug {
-            signingConfig signingConfigs.config
+            if (hasSigning) {
+                signingConfig signingConfigs.config
+            }
         }
 
         release {
-            signingConfig signingConfigs.config
+            if (hasSigning) {
+                signingConfig signingConfigs.config
+            }
             minifyEnabled false
         }
     }

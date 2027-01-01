@@ -1,31 +1,14 @@
-name: Test Build
+name: Test Build (deprecated)
+
+# 旧工作流已废弃：任务名写错（assemblerelease）、upload-artifact@v3 已被 GitHub 停用，从未成功产出 APK。
+# 现在统一使用 .github/workflows/build-apk.yml（Build APK）。
 
 on:
-#  push:
-#    branches:
-#      - main
-#  pull_request:
   workflow_dispatch:
 
 jobs:
-  build:
+  deprecated:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-      - name: Build With Gradle
-        run: |
-          chmod +x gradlew
-          ./gradlew assemblerelease --build-cache --parallel --daemon --warning-mode all
-      - name: Prepare App
-        run: |
-          mkdir -p ${{ github.workspace }}/apk/
-          for file in `find ~ -name "*.apk" -print`; do
-            mv "$file" ${{ github.workspace }}/apk/
-          done
-      - name: Upload App To Artifact
-        uses: actions/upload-artifact@v3
-        with:
-          name: com.github.tvbox.osc
-          path: ${{ github.workspace }}/apk/*
+      - name: Notice
+        run: echo "该工作流已废弃，请在 Actions 里运行 Build APK。"
