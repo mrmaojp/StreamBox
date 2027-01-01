@@ -1,10 +1,8 @@
 package com.github.tvbox.osc.ui.activity
 
-import android.content.pm.ActivityInfo
+import android.content.Intent
 import android.os.Process
 import android.view.MenuItem
-import android.view.View
-import android.view.WindowManager
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
@@ -15,13 +13,12 @@ import com.github.tvbox.osc.constant.IntentKey
 import com.github.tvbox.osc.databinding.ActivityMainBinding
 import com.github.tvbox.osc.ui.fragment.GridFragment
 import com.github.tvbox.osc.ui.fragment.HomeFragment
-import com.github.tvbox.osc.ui.fragment.LiveFragment
 import com.github.tvbox.osc.ui.fragment.MyFragment
 import kotlin.system.exitProcess
 
 class MainActivity : BaseVbActivity<ActivityMainBinding>() {
 
-    var fragments = listOf(HomeFragment(), LiveFragment(), MyFragment())
+    var fragments = listOf(HomeFragment(), MyFragment())
     var useCacheConfig = false
     private var exitTime = 0L
 
@@ -40,24 +37,36 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         }
 
         mBinding.bottomNav.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
-            mBinding.vp.setCurrentItem(menuItem.order, false)
-            true
+            when (menuItem.order) {
+                1 -> { // 直播页是独立的播放页（带频道列表、EPG、投屏、设置），点页签直接进，底部导航在直播页里同样保留
+                    startActivity(Intent(this, LiveActivity::class.java))
+                    false
+                }
+                else -> {
+                    mBinding.vp.setCurrentItem(if (menuItem.order == 0) 0 else 1, false)
+                    true
+                }
+            }
         }
         mBinding.vp.addOnPageChangeListener(object : SimpleOnPageChangeListener() {
             override fun onPageSelected(position: Int) {
-                mBinding.bottomNav.menu.getItem(position).setChecked(true)
-                // 直播页在切走时暂停播放，切回来再继续，避免后台出声
-                (fragments[1] as LiveFragment).onTabSelected(position == 1)
+                mBinding.bottomNav.menu.getItem(if (position == 0) 0 else 2).setChecked(true)
             }
         })
     }
 
-    override fun onBackPressed() {
-        val liveFragment = fragments[1] as LiveFragment
-        if (mBinding.vp.currentItem == 1 && liveFragment.isFullscreen) { // 直播全屏时先退出全屏
-            liveFragment.exitFullscreen()
-            return
+    override fun onResume() {
+        super.onResume()
+        // 直播页底部导航点了「首页 / 我的」后会先把目标页签记在这里，回到主界面再切过去
+        val tab = pendingNavTab
+        if (tab >= 0) {
+            pendingNavTab = -1
+            mBinding.vp.currentItem = if (tab == 0) 0 else 1
+            mBinding.bottomNav.menu.getItem(tab).setChecked(true)
         }
+    }
+
+    override fun onBackPressed() {
         if (mBinding.vp.currentItem != 0) {
             mBinding.vp.currentItem = 0
             return
@@ -84,20 +93,6 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         }
     }
 
-    /**
-     * 直播页进入/退出全屏：同一套直播布局，只是收起底部导航并横屏、隐藏状态栏
-     */
-    fun setLiveFullscreen(on: Boolean) {
-        mBinding.bottomNav.visibility = if (on) View.GONE else View.VISIBLE
-        if (on) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        }
-    }
-
     private fun confirmExit() {
         if (System.currentTimeMillis() - exitTime > 2000) {
             ToastUtils.showShort("再按一次退出程序")
@@ -107,5 +102,11 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             Process.killProcess(Process.myPid())
             exitProcess(0)
         }
+    }
+
+    companion object {
+        // -1 表示没有待切换的页签；0 首页，2 我的
+        @JvmStatic
+        var pendingNavTab = -1
     }
 }
