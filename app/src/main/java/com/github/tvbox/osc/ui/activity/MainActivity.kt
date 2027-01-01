@@ -1,6 +1,5 @@
 package com.github.tvbox.osc.ui.activity
 
-import android.content.Intent
 import android.os.Process
 import android.view.MenuItem
 import androidx.fragment.app.Fragment
@@ -8,21 +7,20 @@ import androidx.fragment.app.FragmentPagerAdapter
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
 import com.blankj.utilcode.util.ActivityUtils
 import com.blankj.utilcode.util.ToastUtils
-import com.github.tvbox.osc.R
 import com.github.tvbox.osc.base.BaseVbActivity
 import com.github.tvbox.osc.constant.IntentKey
 import com.github.tvbox.osc.databinding.ActivityMainBinding
 import com.github.tvbox.osc.ui.fragment.GridFragment
 import com.github.tvbox.osc.ui.fragment.HomeFragment
+import com.github.tvbox.osc.ui.fragment.LiveFragment
 import com.github.tvbox.osc.ui.fragment.MyFragment
 import kotlin.system.exitProcess
 
 class MainActivity : BaseVbActivity<ActivityMainBinding>() {
 
-    var fragments = listOf(HomeFragment(), MyFragment())
+    var fragments = listOf(HomeFragment(), LiveFragment(), MyFragment())
     var useCacheConfig = false
     private var exitTime = 0L
-    private var lastLiveOpenTime = 0L
 
     override fun init() {
 
@@ -39,34 +37,16 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         }
 
         mBinding.bottomNav.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
-            when (menuItem.itemId) {
-                // 「直播」不是独立页面，点一下直接进直播播放页，返回后仍停留在原来的页签
-                R.id.navigation_live -> {
-                    openLive()
-                    false
-                }
-                R.id.navigation_dashboard -> {
-                    mBinding.vp.setCurrentItem(1, false)
-                    true
-                }
-                else -> {
-                    mBinding.vp.setCurrentItem(0, false)
-                    true
-                }
-            }
+            mBinding.vp.setCurrentItem(menuItem.order, false)
+            true
         }
         mBinding.vp.addOnPageChangeListener(object : SimpleOnPageChangeListener() {
             override fun onPageSelected(position: Int) {
-                mBinding.bottomNav.menu.getItem(if (position == 0) 0 else 2).setChecked(true)
+                mBinding.bottomNav.menu.getItem(position).setChecked(true)
+                // 直播页切走时暂停播放，切回来再继续，避免后台出声
+                (fragments[1] as LiveFragment).onTabSelected(position == 1)
             }
         })
-    }
-
-    private fun openLive() {
-        val now = System.currentTimeMillis()
-        if (now - lastLiveOpenTime < 800) return
-        lastLiveOpenTime = now
-        startActivity(Intent(this, LiveActivity::class.java))
     }
 
     override fun onBackPressed() {
