@@ -103,7 +103,6 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         mBinding.tvLiveEmptyTitle.text = "正在加载直播源…"
         mBinding.tvLiveEmptyMsg.text = "首次进入需要先拉取直播源，请稍候"
         mBinding.btnLiveRefresh.visibility = View.GONE
-        mBinding.bottomNav.menu.getItem(1).isChecked = true
     }
 
     private fun showLiveEmpty(reason: String) {
@@ -113,7 +112,6 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         mBinding.tvLiveEmptyTitle.text = "暂无可用直播源"
         mBinding.tvLiveEmptyMsg.text = reason
         mBinding.btnLiveRefresh.visibility = View.VISIBLE
-        mBinding.bottomNav.menu.getItem(1).isChecked = true
     }
 
     private fun hideLiveEmpty() {
