@@ -18,8 +18,8 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
  * 保证进入直播后底部入口仍然在。点首页或我的时先记下目标页签，再关闭直播页，
  * 回到主界面后 by MainActivity 自动切到对应页签。
  *
- * 为了让进出直播页时这条底栏看起来完全不动，这里的选中态与主界面保持一致：
- * 继续选中进入直播前所在的页签，直播项始终不进入选中态（否则点下去的瞬间图标会变大变蓝）。
+ * 底栏统一用 labelVisibilityMode=labeled：三个入口的字号、图标位置始终一致，
+ * 选中只是变色，不会出现"变大"的观感。
  */
 public class LiveNavBar extends BottomNavigationView {
 
@@ -40,14 +40,8 @@ public class LiveNavBar extends BottomNavigationView {
         // 不做任何额外的 inset 处理，高度与间距和主界面 activity_main.xml 里的 bottom_nav 完全一致，
         // 避免进出直播页时底部三个入口出现位移（跳动）的观感
         if (getMenu() != null) {
-            MenuItem live = getMenu().findItem(R.id.navigation_live);
-            if (live != null) {
-                live.setCheckable(false);
-            }
             // 先设选中态，再挂监听，避免初始化时触发一次跳转
-            setSelectedItemId(MainActivity.getCurrentTab() == 2
-                    ? R.id.navigation_dashboard
-                    : R.id.navigation_home);
+            setSelectedItemId(R.id.navigation_live);
         }
         setOnNavigationItemSelectedListener(new OnNavigationItemSelectedListener() {
             @Override

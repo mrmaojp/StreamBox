@@ -62,7 +62,7 @@
 
     </RelativeLayout>
 
-    <!--频道信息条-->
+    <!--频道序号显示-->
     <RelativeLayout
         android:gravity="center_vertical"
         android:id="@+id/ll_epg"
@@ -115,7 +115,6 @@
 
         </LinearLayout>
 
-        <!-- 右侧线路列已可直接切源，EPG 条上的线路切换不再显示 -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -233,7 +232,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!--添加EPG显示，更改样式 by 龍-->
+    <!--添加EPG显示，修改样式 by 龍-->
 
     <TextView
         android:id="@+id/tvChannel"
@@ -259,6 +258,7 @@
         android:elevation="8dp"
         app:itemIconTint="@drawable/bottom_navigation_item_selector"
         app:itemTextColor="@drawable/bottom_navigation_item_selector"
+        app:labelVisibilityMode="labeled"
         app:menu="@menu/main_bottom_navigation" />
 
 </LinearLayout>
