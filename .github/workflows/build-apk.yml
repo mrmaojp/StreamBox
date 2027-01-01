@@ -37,6 +37,12 @@ jobs:
           base64 -d .signing/TVBoxOSC.jks.b64 > TVBoxOSC.jks
           ls -l TVBoxOSC.jks
 
+      - name: Fetch DLNA-Cast V1.0.0
+        run: |
+          git clone --depth 1 --branch V1.0.0 https://github.com/devin1014/DLNA-Cast.git dlna-cast
+          # 它的发布脚本依赖已停服的 jcenter/bintray 插件，置空避免配置期失败
+          : > dlna-cast/jcenter.gradle
+
       - name: Build release APK
         run: |
           chmod +x gradlew

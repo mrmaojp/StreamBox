@@ -5,3 +5,11 @@ include ':quickjs'
 include ':TabLayout'
 include ':ViewPager1Delegate'
 include ':crash'
+
+// DLNA-Cast V1.0.0 在 jitpack 上已不可用（它的构建依赖已停服的 jcenter/bintray），
+// CI 会把它的源码 V1.0.0 clone 到 dlna-cast/ 后，当作子模块一起编译
+if (file('dlna-cast/dlna-dmc').exists()) {
+    include ':dlna-core', ':dlna-dmc'
+    project(':dlna-core').projectDir = file('dlna-cast/dlna-core')
+    project(':dlna-dmc').projectDir = file('dlna-cast/dlna-dmc')
+}

@@ -62,7 +62,7 @@ captures/
 #*.jks
 #*.keystore
 
-# External native build folder generated in Android Studio 2.2 and later
+# External native build folder generated from Android Studio 2.2 and later
 .externalNativeBuild
 .cxx/
 
@@ -99,3 +99,4 @@ lint/tmp/
 /.idea/
 *.jks
 keystore.properties
+/dlna-cast/

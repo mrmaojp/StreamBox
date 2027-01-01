@@ -180,8 +180,13 @@ dependencies {
     implementation 'com.hyman:flowlayout-lib:1.1.2'
     //崩溃
     implementation project(":crash")
-    //dlna投屏
-    implementation 'com.github.devin1014.DLNA-Cast:dlna-dmc:V1.0.0'
+    //dlna投屏（V1.0.0 在 jitpack 上已不可用：CI 会把源码 clone 到 dlna-cast/ 当子模块编译）
+    if (rootProject.file('dlna-cast/dlna-dmc').exists()) {
+        implementation project(':dlna-core')
+        implementation project(':dlna-dmc')
+    } else {
+        implementation 'com.github.devin1014.DLNA-Cast:dlna-dmc:V1.0.0'
+    }
     // Lifecycles only (without ViewModel or LiveData)
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.2.0"
 }
