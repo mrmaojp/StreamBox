@@ -141,6 +141,8 @@ public class OkGoHelper {
 
         //builder.retryOnConnectionFailure(false);
         builder.connectionSpecs(getConnectionSpec());
+        //点播配置 / 直播 txt 响应磁盘缓存：命中直接返回，失败回退上次内容（必须在 Brotli 之前，缓存的是解压后的内容）
+        builder.addInterceptor(new HttpCacheInterceptor(new File(App.getInstance().getCacheDir().getAbsolutePath(), "http_cache")));
         builder.addInterceptor(new BrotliInterceptor());
         builder.readTimeout(DEFAULT_MILLISECONDS, TimeUnit.MILLISECONDS)
                 .writeTimeout(DEFAULT_MILLISECONDS, TimeUnit.MILLISECONDS)
