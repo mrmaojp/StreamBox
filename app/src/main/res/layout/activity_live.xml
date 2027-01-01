@@ -112,6 +112,7 @@
 
         </LinearLayout>
 
+        <!-- 右侧线路列已经可以直接切源，EPG 条上的线路切换不再显示 -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -119,6 +120,7 @@
             android:layout_marginBottom="10dp"
             android:layout_alignParentRight="true"
             android:gravity="center"
+            android:visibility="gone"
             android:layout_alignParentBottom="true">
 
             <ImageView
@@ -186,8 +188,8 @@
             android:baselineAligned="false"
             android:padding="0dp"
             android:background="@drawable/bg_large_round_gray"
-            android:layout_marginHorizontal="10dp"
-            android:layout_marginBottom="10dp">
+            android:layout_marginHorizontal="4dp"
+            android:layout_marginBottom="8dp">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/mGroupGridView"
@@ -196,32 +198,32 @@
                 android:layout_height="wrap_content"
                 android:fadeScrollbars="false"
                 android:listSelector="@drawable/item_bg_selector_left"
-                android:paddingHorizontal="10dp"
+                android:paddingHorizontal="6dp"
                 android:scrollbars="none"
                 android:layout_gravity="center"
-                android:layout_marginLeft="40dp"
+                android:layout_marginLeft="8dp"
                 tools:listitem="@layout/item_live_channel_group_new" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/mChannelGridView"
                 android:layout_width="0dp"
-                android:layout_weight="1"
+                android:layout_weight="1.2"
                 android:layout_height="match_parent"
                 android:fadeScrollbars="false"
                 android:focusable="true"
                 android:listSelector="@drawable/item_bg_selector_right"
                 android:scrollbars="none"
-                android:layout_marginLeft="30dp"
-                android:layout_marginRight="10dp"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="6dp"
                 tools:listitem="@layout/item_live_channel_new" />
 
             <!-- 第三列：当前频道的线路，点一下直接切源 -->
             <com.github.tvbox.osc.ui.widget.LiveSourceColumn
                 android:id="@+id/mSourceColumnView"
-                android:layout_width="88dp"
+                android:layout_width="60dp"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="4dp"
-                android:layout_marginRight="40dp"
+                android:layout_marginLeft="6dp"
+                android:layout_marginRight="8dp"
                 android:fadeScrollbars="false"
                 android:scrollbars="none"
                 tools:listitem="@layout/item_live_source" />
