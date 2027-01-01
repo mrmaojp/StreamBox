@@ -3,7 +3,7 @@ package com.github.tvbox.osc.ui.activity
 import android.content.Intent
 import android.os.Process
 import android.view.MenuItem
-import androidx.appcompat.app.AlertDialog
+import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentPagerAdapter
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
@@ -24,7 +24,6 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
     var useCacheConfig = false
     private var exitTime = 0L
     private var loadingLive = false
-    private var liveLoadingDialog: AlertDialog? = null
 
     override fun init() {
 
@@ -47,6 +46,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
                     false
                 }
                 else -> {
+                    hideLiveEmpty()
                     mBinding.vp.setCurrentItem(if (menuItem.order == 0) 0 else 1, false)
                     true
                 }
@@ -57,6 +57,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
                 mBinding.bottomNav.menu.getItem(if (position == 0) 0 else 2).setChecked(true)
             }
         })
+        mBinding.btnLiveRefresh.setOnClickListener { openLive() }
     }
 
     override fun onResume() {
@@ -65,45 +66,70 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         val tab = pendingNavTab
         if (tab >= 0) {
             pendingNavTab = -1
+            hideLiveEmpty()
             mBinding.vp.currentItem = if (tab == 0) 0 else 1
             mBinding.bottomNav.menu.getItem(tab).setChecked(true)
         }
     }
 
     /**
-     * 进直播页之前先把直播源准备好。
-     * 老直播页拿到空的频道列表会直接 finish()，拉 txt 时又没有失败兜底，
-     * 所以这里统一先预加载 + 重试，失败给出可重试的提示。
+     * 进直播页之前先把直播源准备好：
+     * 拉不到时不弹窗、不卡住，直接在当前页显示直播的空布局（带刷新入口），
+     * 拉到之后无缝进入直播播放页（关掉切换动画，避免底部导航闪一下）。
      */
     private fun openLive() {
         if (loadingLive) return
         loadingLive = true
-        liveLoadingDialog = AlertDialog.Builder(this)
-            .setTitle("正在加载直播源")
-            .setMessage("请稍候…")
-            .setCancelable(false)
-            .show()
+        showLiveLoading()
         LiveSourceLoader.load(object : LiveSourceLoader.Callback {
             override fun onResult(success: Boolean, message: String?) {
                 loadingLive = false
-                liveLoadingDialog?.dismiss()
-                liveLoadingDialog = null
                 if (isFinishing || isDestroyed) return
                 if (success) {
+                    hideLiveEmpty()
                     startActivity(Intent(this@MainActivity, LiveActivity::class.java))
+                    overridePendingTransition(0, 0)
                 } else {
-                    AlertDialog.Builder(this@MainActivity)
-                        .setTitle("直播源加载失败")
-                        .setMessage(message ?: "请检查网络后重试")
-                        .setPositiveButton("重试") { _, _ -> openLive() }
-                        .setNegativeButton("取消", null)
-                        .show()
+                    showLiveEmpty(message ?: "暂时没有可用的直播源")
                 }
             }
         })
     }
 
+    private fun showLiveLoading() {
+        mBinding.vp.visibility = View.GONE
+        mBinding.liveEmptyView.visibility = View.VISIBLE
+        mBinding.pbLiveLoading.visibility = View.VISIBLE
+        mBinding.tvLiveEmptyTitle.text = "正在加载直播源…"
+        mBinding.tvLiveEmptyMsg.text = "首次进入需要先拉取直播源，请稍候"
+        mBinding.btnLiveRefresh.visibility = View.GONE
+        mBinding.bottomNav.menu.getItem(1).isChecked = true
+    }
+
+    private fun showLiveEmpty(reason: String) {
+        mBinding.vp.visibility = View.GONE
+        mBinding.liveEmptyView.visibility = View.VISIBLE
+        mBinding.pbLiveLoading.visibility = View.GONE
+        mBinding.tvLiveEmptyTitle.text = "暂无可用直播源"
+        mBinding.tvLiveEmptyMsg.text = reason
+        mBinding.btnLiveRefresh.visibility = View.VISIBLE
+        mBinding.bottomNav.menu.getItem(1).isChecked = true
+    }
+
+    private fun hideLiveEmpty() {
+        if (mBinding.liveEmptyView.visibility != View.VISIBLE) return
+        mBinding.liveEmptyView.visibility = View.GONE
+        mBinding.pbLiveLoading.visibility = View.GONE
+        mBinding.vp.visibility = View.VISIBLE
+    }
+
     override fun onBackPressed() {
+        if (mBinding.liveEmptyView.visibility == View.VISIBLE) {
+            hideLiveEmpty()
+            mBinding.vp.currentItem = 0
+            mBinding.bottomNav.menu.getItem(0).isChecked = true
+            return
+        }
         if (mBinding.vp.currentItem != 0) {
             mBinding.vp.currentItem = 0
             return

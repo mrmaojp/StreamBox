@@ -7,11 +7,69 @@
     android:orientation="vertical"
     tools:context=".ui.activity.MainActivity">
 
-    <androidx.viewpager.widget.ViewPager
-        android:id="@+id/vp"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"/>
+        android:layout_weight="1">
+
+        <androidx.viewpager.widget.ViewPager
+            android:id="@+id/vp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- 直播页空态：拉不到直播源时在这里显示空布局，不弹窗、不阻塞 -->
+        <LinearLayout
+            android:id="@+id/live_empty_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/white"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="32dp"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/pb_live_loading"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_live_empty_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="暂无可用直播源"
+                android:textColor="@color/text_foreground"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_live_empty_msg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:lineSpacingExtra="4dp"
+                android:text="请检查网络后重试"
+                android:textColor="@color/gray_darker"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/btn_live_refresh"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_r_common_solid_primary"
+                android:gravity="center"
+                android:paddingHorizontal="28dp"
+                android:paddingVertical="10dp"
+                android:text="刷新直播源"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </FrameLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_nav"
