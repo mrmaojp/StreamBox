@@ -6,6 +6,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 
+import androidx.annotation.NonNull;
+
 import com.blankj.utilcode.util.GsonUtils;
 import com.blankj.utilcode.util.SPUtils;
 import com.blankj.utilcode.util.ToastUtils;
@@ -239,6 +241,15 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     protected void onPause() {
         super.onPause();
         mVideoView.pause();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // 横竖屏切换后同步「横屏 / 竖屏」按钮的文案
+        if (mController != null) {
+            mController.initLandscapePortraitBtnInfo();
+        }
     }
 
     @Override
