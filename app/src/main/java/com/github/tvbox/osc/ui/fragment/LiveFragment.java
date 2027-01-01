@@ -98,7 +98,7 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
             }
         });
 
-        mBinding.ivLiveFullScreen.setOnClickListener(v -> openFullScreen());
+        mBinding.ivLiveFullscreen.setOnClickListener(v -> openFullScreen());
 
         playerManager.init(mBinding.vLiveVideo);
         viewReady = true;
@@ -291,7 +291,7 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
             sourceAdapter.setSelectedIndex(-1);
             return;
         }
-        sourceAdapter.setNewData(new ArrayList<>(names));
+        sourceAdapter.setNewData(LiveSourceAdapter.build(names));
         sourceAdapter.setSelectedIndex(item.getSourceIndex());
         mBinding.rvLiveSource.scrollToPosition(item.getSourceIndex());
     }
@@ -313,8 +313,8 @@ public class LiveFragment extends BaseVbFragment<FragmentLiveBinding> {
             playing = false;
             return;
         }
-        playerManager.getLiveChannelPlayer(mBinding.vLiveVideo, item.getChannelName());
         mBinding.vLiveVideo.release();
+        playerManager.getLiveChannelPlayer(mBinding.vLiveVideo, item.getChannelName());
         mBinding.vLiveVideo.setUrl(item.getUrl());
         mBinding.vLiveVideo.start();
         playing = true;
