@@ -4,8 +4,6 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.recyclerview.widget.RecyclerView;
-
 import com.blankj.utilcode.util.ColorUtils;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
@@ -23,18 +21,9 @@ import java.util.ArrayList;
 public class LiveChannelItemNewAdapter extends BaseQuickAdapter<LiveChannelItem, BaseViewHolder> {
     private int selectedChannelIndex = -1;
     private int focusedChannelIndex = -1;
-    private OnFavoriteClickListener favoriteClickListener;
-
-    public interface OnFavoriteClickListener {
-        void onFavoriteClick(int position);
-    }
 
     public LiveChannelItemNewAdapter() {
         super(R.layout.item_live_channel_new, new ArrayList<>());
-    }
-
-    public void setOnFavoriteClickListener(OnFavoriteClickListener listener) {
-        this.favoriteClickListener = listener;
     }
 
     @Override
@@ -49,26 +38,11 @@ public class LiveChannelItemNewAdapter extends BaseQuickAdapter<LiveChannelItem,
 
         int channelIndex = item.getChannelIndex();
         boolean selected = channelIndex == selectedChannelIndex && channelIndex != focusedChannelIndex;
-        //收藏态：实心星标 + 品牌色；选中行是品牌底色，星标换成白色保证可见
+
+        //收藏标记纯展示（收藏/取消收藏走长按），仅已收藏时显示；选中行是品牌底色，改用白色保证可见
         boolean favorite = LiveFavoriteStore.isFavorite(item.getChannelName());
-        ivFavorite.setImageResource(favorite ? R.drawable.ic_live_star_filled : R.drawable.ic_live_star_outline);
-        int starColor;
-        if (selected) {
-            starColor = ColorUtils.getColor(favorite ? R.color.white : R.color.white_85);
-        } else {
-            starColor = ColorUtils.getColor(favorite ? R.color.brand_primary : R.color.nav_unselect);
-        }
-        ivFavorite.setColorFilter(starColor);
-        ivFavorite.setAlpha(favorite ? 1f : 0.55f);
-        final int position = holder.getAdapterPosition();
-        ivFavorite.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (favoriteClickListener != null && position != RecyclerView.NO_POSITION) {
-                    favoriteClickListener.onFavoriteClick(position);
-                }
-            }
-        });
+        ivFavorite.setVisibility(favorite ? View.VISIBLE : View.GONE);
+        ivFavorite.setColorFilter(ColorUtils.getColor(selected ? R.color.white : R.color.brand_primary));
 
         if (selected) {
             tvChannelNum.setTextColor(mContext.getResources().getColor(R.color.white));

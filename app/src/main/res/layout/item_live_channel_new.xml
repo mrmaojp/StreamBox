@@ -36,15 +36,15 @@
         android:textColor="@color/text_foreground"
         tools:text="CCTV1"/>
 
-    <!-- 收藏星标：点击切换收藏，未收藏时是空心淡显，收藏后实心高亮 -->
+    <!-- 收藏标记：仅作状态显示，不可点击（收藏/取消收藏通过长按频道行） -->
     <ImageView
         android:id="@+id/ivFavorite"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="12dp"
+        android:layout_height="12dp"
         android:layout_marginStart="4dp"
-        android:clickable="true"
+        android:clickable="false"
         android:focusable="false"
-        android:padding="8dp"
-        android:src="@drawable/ic_live_star_outline"
-        app:tint="@color/nav_unselect" />
+        android:src="@drawable/ic_live_star_filled"
+        android:visibility="gone"
+        app:tint="@color/brand_primary" />
 </LinearLayout>

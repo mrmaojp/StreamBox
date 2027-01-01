@@ -649,14 +649,6 @@ public class LiveActivity extends BaseActivity {
                 return true;
             }
         });
-
-        //点击频道行右侧星标：收藏 / 取消收藏
-        liveChannelItemAdapter.setOnFavoriteClickListener(new LiveChannelItemNewAdapter.OnFavoriteClickListener() {
-            @Override
-            public void onFavoriteClick(int position) {
-                toggleFavoriteChannel(position);
-            }
-        });
     }
 
     private void clickLiveChannel(int position) {
