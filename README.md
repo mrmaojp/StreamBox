@@ -6,12 +6,18 @@
 ## Build
 
 ### GitHub Actions（推荐）
-推到 `main` 分支或手动触发 `Build APK` 工作流，构建完成后在本次运行页面的 Artifacts 里下载 `StreamBox-apk`。
+推到 `main` 分支或手动触发 `Build APK` 工作流。每次构建成功后：
+- 自动发布到 [Releases · latest](https://github.com/mrmaojp/StreamBox/releases/tag/latest)（免登录直接下载 APK）
+- 同时在本次运行页面的 Artifacts 里保留 `StreamBox-apk`
 
 ### 本地构建
-需要 **JDK 17**（AGP 7.2.2 / Gradle 7.3.3 不支持 JDK 18 及以上）和 Android SDK（compileSdk 33，会自动下载缺的组件）：
+需要 **JDK 17**（AGP 7.2.2 / Gradle 7.3.3 不支持 JDK 18 及以上）和 Android SDK（compileSdk 33，会自动下载缺的组件）。
+
+先补齐 DLNA 投屏库——`com.github.devin1014.DLNA-Cast:dlna-dmc:V1.0.0` 在 jitpack 上已无法构建（它的发布脚本依赖已停服的 jcenter/bintray），所以改为把源码当子模块编译：
 
 ```
+git clone --depth 1 --branch V1.0.0 https://github.com/devin1014/DLNA-Cast.git dlna-cast
+: > dlna-cast/jcenter.gradle            # PowerShell: Clear-Content dlna-cast\jcenter.gradle
 ./gradlew assembleRelease
 ```
 
