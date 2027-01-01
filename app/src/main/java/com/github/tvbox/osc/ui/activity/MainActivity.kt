@@ -25,8 +25,6 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
     var useCacheConfig = false
     private var exitTime = 0L
     private var loadingLive = false
-    // 当前选中的页签 order（0 首页，2 我的），直播不进选中态
-    private var currentTab = 0
 
     override fun init() {
 
@@ -43,7 +41,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         }
 
         // 直播不是 ViewPager 里的页签（点它直接进独立播放页），
-        // 所以不让它在底栏进入选中态，否则点下去的瞬间图标会按选中态放大一下
+        // 所以不让它在底栏进入选中态，否则点下去的瞬间图标会变大变蓝
         mBinding.bottomNav.menu.findItem(R.id.navigation_live)?.isCheckable = false
 
         mBinding.bottomNav.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
@@ -184,5 +182,9 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         // -1 表示没有待切换的页签；0 首页，2 我的
         @JvmStatic
         var pendingNavTab = -1
+
+        // 当前选中的页签 order（0 首页，2 我的）；直播不是页签，不进选中态
+        @JvmStatic
+        var currentTab = 0
     }
 }
