@@ -67,7 +67,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         if (tab >= 0) {
             pendingNavTab = -1
             hideLiveEmpty()
-            mBinding.vp.currentItem = if (tab == 0) 0 else 1
+            mBinding.vp.setCurrentItem(if (tab == 0) 0 else 1, false)
             mBinding.bottomNav.menu.getItem(tab).setChecked(true)
         }
     }
@@ -126,12 +126,12 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
     override fun onBackPressed() {
         if (mBinding.liveEmptyView.visibility == View.VISIBLE) {
             hideLiveEmpty()
-            mBinding.vp.currentItem = 0
+            mBinding.vp.setCurrentItem(0, false)
             mBinding.bottomNav.menu.getItem(0).isChecked = true
             return
         }
         if (mBinding.vp.currentItem != 0) {
-            mBinding.vp.currentItem = 0
+            mBinding.vp.setCurrentItem(0, false)
             return
         }
         val homeFragment = fragments[0] as HomeFragment

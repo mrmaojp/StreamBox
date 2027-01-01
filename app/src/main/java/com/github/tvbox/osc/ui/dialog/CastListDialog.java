@@ -17,14 +17,16 @@ import com.github.tvbox.osc.base.App;
 import com.github.tvbox.osc.bean.CastVideo;
 import com.github.tvbox.osc.ui.adapter.CastDevicesAdapter;
 import com.lxj.xpopup.core.BottomPopupView;
-import com.lxj.xpopup.core.CenterPopupView;
 
 import org.fourthline.cling.model.meta.Device;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
-public class CastListDialog extends CenterPopupView {
+/**
+ * 投屏设备选择：与旁边的「设置」弹窗保持一致，从底部滑出
+ */
+public class CastListDialog extends BottomPopupView {
 
     private final CastVideo castVideo;
     private CastDevicesAdapter adapter;

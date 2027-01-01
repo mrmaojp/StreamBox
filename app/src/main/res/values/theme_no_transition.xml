@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 关闭 Activity 窗口切换动画：首页与直播页互切时底部「首页/直播/我的」保持不动 -->
+    <style name="NoWindowAnimation">
+        <item name="android:activityOpenEnterAnimation">@anim/no_anim</item>
+        <item name="android:activityOpenExitAnimation">@anim/no_anim</item>
+        <item name="android:activityCloseEnterAnimation">@anim/no_anim</item>
+        <item name="android:activityCloseExitAnimation">@anim/no_anim</item>
+    </style>
+
+    <style name="NoTransitionTheme" parent="AppTheme">
+        <item name="android:windowAnimationStyle">@style/NoWindowAnimation</item>
+    </style>
+</resources>
