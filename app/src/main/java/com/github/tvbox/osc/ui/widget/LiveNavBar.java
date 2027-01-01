@@ -45,7 +45,9 @@ public class LiveNavBar extends BottomNavigationView {
                 live.setCheckable(false);
             }
             // 先设选中态，再挂监听，避免初始化时触发一次跳转
-            setSelectedItemId(MainActivity.currentTab == 2 ? R.id.navigation_dashboard : R.id.navigation_home);
+            setSelectedItemId(MainActivity.getCurrentTab() == 2
+                    ? R.id.navigation_dashboard
+                    : R.id.navigation_home);
         }
         setOnNavigationItemSelectedListener(new OnNavigationItemSelectedListener() {
             @Override
