@@ -53,6 +53,11 @@ public class Utils {
         }
     }
 
+    /**
+     * 系统媒体库里查不到所属文件夹名的视频（部分设备/分区会返回 null），统一归到这个虚拟文件夹
+     */
+    public static final String OTHER_BUCKET = "其它视频";
+
     public static List<VideoInfo> getVideoList() {
         List<VideoInfo> videoList = new ArrayList<>();
         Cursor cursor = App.getInstance().getContentResolver().query(

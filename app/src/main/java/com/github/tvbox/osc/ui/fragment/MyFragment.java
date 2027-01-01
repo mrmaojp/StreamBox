@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.text.TextUtils;
 
-import com.blankj.utilcode.util.AppUtils;
 import com.blankj.utilcode.util.ClipboardUtils;
 import com.blankj.utilcode.util.ToastUtils;
 import com.github.tvbox.osc.R;
@@ -41,7 +40,6 @@ public class MyFragment extends BaseVbFragment<FragmentMyBinding> {
 
     @Override
     protected void init() {
-        mBinding.tvVersion.setText("v"+ AppUtils.getAppVersionName());
 
         mBinding.addrPlay.setOnClickListener(v ->{
             new XPopup.Builder(getContext())

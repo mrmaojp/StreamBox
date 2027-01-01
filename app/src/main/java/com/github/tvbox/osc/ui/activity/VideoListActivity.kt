@@ -145,7 +145,7 @@ class VideoListActivity : BaseVbActivity<ActivityMovieFoldersBinding>() {
     private fun groupVideos() {
         val videoList = Utils.getVideoList()
         val collect = videoList.stream()
-            .filter { videoInfo: VideoInfo -> videoInfo.bucketDisplayName == mBucketDisplayName }
+            .filter { videoInfo: VideoInfo -> (videoInfo.bucketDisplayName ?: Utils.OTHER_BUCKET) == mBucketDisplayName }
             .collect(Collectors.toList())
         mLocalVideoAdapter.setNewData(collect)
     }

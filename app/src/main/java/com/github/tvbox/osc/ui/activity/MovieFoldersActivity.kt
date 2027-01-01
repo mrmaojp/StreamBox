@@ -40,10 +40,11 @@ class MovieFoldersActivity : BaseVbActivity<ActivityMovieFoldersBinding>() {
         val videoList = Utils.getVideoList()
         val videoMap = videoList.stream()
             .collect(
-                Collectors.groupingBy { obj: VideoInfo -> obj.bucketDisplayName }
+                // 部分视频的文件夹名可能为空，直接按 null 分组会抛 NPE，这里统一落到「其它视频」
+                Collectors.groupingBy { obj: VideoInfo -> obj.bucketDisplayName ?: Utils.OTHER_BUCKET }
             )
         val videoFolders: MutableList<VideoFolder> = ArrayList()
-        videoMap.forEach { (key: String?, value: List<VideoInfo>?) ->
+        videoMap.forEach { (key: String, value: List<VideoInfo>) ->
             val videoFolder = VideoFolder(key, value)
             videoFolders.add(videoFolder)
         }
