@@ -114,6 +114,7 @@ public class LiveActivity extends BaseActivity {
     private final ArrayList<LiveChannelGroup> sourceChannelGroups = new ArrayList<>();
     /** 频道列顶部提示：选中收藏分组时显示"长按频道收藏" */
     private TextView tvChannelHint;
+    private TextView tvChannelEmpty;
     private int currentLiveChannelIndex = -1;
     private int currentLiveChangeSourceTimes = 0;
     private LiveChannelItem currentLiveChannelItem = null;
@@ -183,6 +184,7 @@ public class LiveActivity extends BaseActivity {
         if (tvChannelHint != null) {
             tvChannelHint.setText(LiveFavoriteStore.FAVORITE_HINT);
         }
+        tvChannelEmpty = findViewById(R.id.tvChannelEmpty);
         mChannelGroupView.addItemDecoration(new LinearSpacingItemDecoration(20,true));
         mLiveChannelView.addItemDecoration(new LinearSpacingItemDecoration(20,true));
 
@@ -1123,26 +1125,25 @@ public class LiveActivity extends BaseActivity {
         refreshGroupsAfterFavoriteChange();
     }
 
-    /** 频道列顶部提示：只有选中收藏分组时才提示"长按频道收藏" */
+    /**
+     * 频道列提示统一刷新：
+     * 1) 选中「收藏频道」时，顶部显示"长按频道收藏"；
+     * 2) 当前分组没有频道时，频道列居中显示"暂无频道／长按频道可收藏"，有频道则隐藏。
+     */
     private void updateChannelHint(int groupIndex) {
-        boolean favoriteGroup = groupIndex >= 0 && groupIndex < liveChannelGroupList.size()
+        boolean groupValid = groupIndex >= 0 && groupIndex < liveChannelGroupList.size();
+        boolean favoriteGroup = groupValid
                 && LiveFavoriteStore.FAVORITE_GROUP_NAME.equals(liveChannelGroupList.get(groupIndex).getGroupName());
         if (tvChannelHint != null) {
             tvChannelHint.setVisibility(favoriteGroup ? View.VISIBLE : View.GONE);
         }
-        updateDrawerEmptyHint(groupIndex);
-    }
-
-    /** 频道抽屉里的空态提示：当前分组没有频道时不要出现一整片空白 */
-    private void updateDrawerEmptyHint(int groupIndex) {
-        if (mAllChannelRightDialog == null) return;
-        View hint = mAllChannelRightDialog.findViewById(R.id.tvDrawerChannelEmpty);
-        if (hint == null) return;
-        boolean empty = true;
-        if (groupIndex >= 0 && groupIndex < liveChannelGroupList.size()) {
-            empty = getLiveChannels(groupIndex).isEmpty();
+        if (tvChannelEmpty != null) {
+            // 列表整体还没加载出来、或分组需要密码时都不提示，避免误报空态
+            boolean empty = groupValid && !liveChannelGroupList.isEmpty()
+                    && !isNeedInputPassword(groupIndex)
+                    && getLiveChannels(groupIndex).isEmpty();
+            tvChannelEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         }
-        hint.setVisibility(empty ? View.VISIBLE : View.GONE);
     }
 
 
@@ -1349,7 +1350,6 @@ public class LiveActivity extends BaseActivity {
                 .popupPosition(PopupPosition.Right)
                 .asCustom(new AllChannelsRightDialog(this));
         mAllChannelRightDialog.show();
-        updateDrawerEmptyHint(currentChannelGroupIndex);
     }
 
     public void showCastDialog() {

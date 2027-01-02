@@ -229,16 +229,34 @@
                     android:textSize="10.5sp"
                     android:visibility="gone" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/mChannelGridView"
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:fadeScrollbars="false"
-                    android:focusable="true"
-                    android:listSelector="@drawable/item_bg_selector_right"
-                    android:scrollbars="none"
-                    tools:listitem="@layout/item_live_channel_new" />
+                    android:layout_weight="1">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/mChannelGridView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:fadeScrollbars="false"
+                        android:focusable="true"
+                        android:listSelector="@drawable/item_bg_selector_right"
+                        android:scrollbars="none"
+                        tools:listitem="@layout/item_live_channel_new" />
+
+                    <!-- 分组里没有频道时居中提示，有频道则隐藏 -->
+                    <TextView
+                        android:id="@+id/tvChannelEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:lineSpacingExtra="3dp"
+                        android:text="暂无频道&#10;长按频道可收藏"
+                        android:textColor="#9099A6"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+                </FrameLayout>
             </LinearLayout>
 
             <!-- 第三列：当前频道的线路，点一下直接切源 -->
