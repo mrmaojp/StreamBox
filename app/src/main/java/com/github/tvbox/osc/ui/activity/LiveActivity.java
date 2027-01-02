@@ -873,9 +873,12 @@ public class LiveActivity extends BaseActivity {
         }
         if (lastChannelGroupIndex == -1) {
             lastChannelGroupIndex = getFirstNoPasswordChannelGroup();
-            if (lastChannelGroupIndex == -1)
-                lastChannelGroupIndex = 0;
             lastLiveChannelIndex = 0;
+            if (lastChannelGroupIndex == -1) {
+                //所有分组都没有频道（比如订阅源还没加载出频道），停在没有频道的分组上，不触发播放
+                lastChannelGroupIndex = 0;
+                lastLiveChannelIndex = -1;
+            }
         }
 
         livePlayerManager.init(mVideoView);
@@ -1010,16 +1013,15 @@ public class LiveActivity extends BaseActivity {
     }
 
     /**
-     * 用「我的收藏」+ 订阅源原始分组重建展示用分组列表。
-     * 收藏分组放在最前面（参考 FongMi TV 的频道收藏做法），并把每个分组的
-     * groupIndex 重排成它在列表中的位置，保证 getLiveChannels(index) 等原有逻辑一致。
+     * 用「收藏频道」+ 订阅源原始分组重建展示用分组列表。
+     * 收藏分组固定放在最前面且一直存在（没有收藏时是空分组，配合频道列顶部提示引导用户长按收藏），
+     * 并把每个分组的 groupIndex 重排成它在列表中的位置，保证 getLiveChannels(index) 等原有逻辑一致。
      */
     private void rebuildChannelGroups() {
         liveChannelGroupList.clear();
-        int startIndex = 0;
         ArrayList<String> favorites = LiveFavoriteStore.getAll();
+        ArrayList<LiveChannelItem> favoriteItems = new ArrayList<>();
         if (!favorites.isEmpty()) {
-            ArrayList<LiveChannelItem> favoriteItems = new ArrayList<>();
             for (LiveChannelGroup group : sourceChannelGroups) {
                 for (LiveChannelItem item : group.getLiveChannels()) {
                     if (favorites.contains(item.getChannelName())) {
@@ -1027,16 +1029,15 @@ public class LiveActivity extends BaseActivity {
                     }
                 }
             }
-            if (!favoriteItems.isEmpty()) {
-                LiveChannelGroup favoriteGroup = new LiveChannelGroup();
-                favoriteGroup.setGroupName(LiveFavoriteStore.FAVORITE_GROUP_NAME);
-                favoriteGroup.setGroupPassword("");
-                favoriteGroup.setLiveChannels(favoriteItems);
-                favoriteGroup.setGroupIndex(0);
-                liveChannelGroupList.add(favoriteGroup);
-                startIndex = 1;
-            }
         }
+        LiveChannelGroup favoriteGroup = new LiveChannelGroup();
+        favoriteGroup.setGroupName(LiveFavoriteStore.FAVORITE_GROUP_NAME);
+        favoriteGroup.setGroupPassword("");
+        favoriteGroup.setLiveChannels(favoriteItems);
+        favoriteGroup.setGroupIndex(0);
+        liveChannelGroupList.add(favoriteGroup);
+
+        int startIndex = 1;
         for (int i = 0; i < sourceChannelGroups.size(); i++) {
             LiveChannelGroup group = sourceChannelGroups.get(i);
             group.setGroupIndex(startIndex + i);
@@ -1199,7 +1200,8 @@ public class LiveActivity extends BaseActivity {
 
     private int getFirstNoPasswordChannelGroup() {
         for (LiveChannelGroup liveChannelGroup : liveChannelGroupList) {
-            if (liveChannelGroup.getGroupPassword().isEmpty())
+            //跳过空的收藏分组，避免首次进入落到没有频道的分组
+            if (liveChannelGroup.getGroupPassword().isEmpty() && !liveChannelGroup.getLiveChannels().isEmpty())
                 return liveChannelGroup.getGroupIndex();
         }
         return -1;
