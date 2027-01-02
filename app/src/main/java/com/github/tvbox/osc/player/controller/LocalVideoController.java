@@ -148,6 +148,9 @@ public class LocalVideoController extends BaseController {
     /** 这次跳转还没有落地时的目标位置（毫秒），-1 表示没有在等 */
     private int mSeekTarget = -1;
 
+    /** 上一次上报的播放位置，用来判断跳转后画面是不是真的在往前走 */
+    private int mSeekLastPos = -1;
+
     private Runnable myRunnable2 = new Runnable() {
         @Override
         public void run() {
@@ -796,10 +799,12 @@ public class LocalVideoController extends BaseController {
             mSeekBar.setSecondaryProgress(percent * 10);
         }
 
-        // 跳转落地了（进度已经到目标位置附近），不再需要外部盯着重试
-        if (mSeekTarget >= 0 && !mIsDragging && Math.abs(showPosition - mSeekTarget) <= 1500) {
+        // 跳转落地了（进度已经到目标位置附近、并且确实在往前走），不再需要外部盯着重试
+        if (mSeekTarget >= 0 && !mIsDragging
+                && showPosition >= mSeekTarget - 1500 && showPosition > mSeekLastPos) {
             mSeekTarget = -1;
         }
+        mSeekLastPos = showPosition;
     }
 
     /** 正在等落地的那次跳转目标位置，-1 表示没有在等 */

@@ -146,6 +146,7 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     /** 跳转 5 秒还没落地：先重拉播放器再跳 → 再不行换系统播放器 → 最后明确提示，不让它一直转圈 */
     private void onSeekStuck(final int target) {
         mSeekRetry++;
+        com.github.tvbox.osc.util.LogUtils.d("seek stuck: retry=" + mSeekRetry + " target=" + target);
         if (mSeekRetry == 1) {
             // 跳转没落地，先把播放器重新拉起来再跳（重新 prepare 后寻址一般能过）
             mController.clearSeekTarget();
@@ -184,10 +185,14 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
 
     /** 播放卡住/出错：先换系统播放器重试一次，还不行就明确提示播不了，不让页面一直转圈 */
     private void onPlaybackStuck() {
-        stopStallWatchdog();
         if (mVideoView == null) return;
-        // 卡住兜底是从头重来，等着落地的跳转目标就没意义了
-        if (mController != null) mController.clearSeekTarget();
+        // 有跳转还没落地时，交给跳转兜底去处理，别在这里把播放器从 0 重新拉起来
+        if (mController != null && mController.getSeekTarget() >= 0) {
+            mNoProgressCount = 0;
+            startStallWatchdog();
+            return;
+        }
+        stopStallWatchdog();
         mSeekRetry = 0;
         if (mFallbackTry == 0) {
             mFallbackTry = 1;
