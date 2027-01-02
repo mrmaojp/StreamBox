@@ -799,8 +799,9 @@ public class LocalVideoController extends BaseController {
             mSeekBar.setSecondaryProgress(percent * 10);
         }
 
-        // 跳转落地了（进度已经到目标位置附近、并且确实在往前走），不再需要外部盯着重试
+        // 跳转落地了（已经不在缓冲/准备中、进度到目标附近、并且确实在往前走），不再需要外部盯着重试
         if (mSeekTarget >= 0 && !mIsDragging
+                && videoPlayState == VideoView.STATE_PLAYING
                 && showPosition >= mSeekTarget - 1500 && showPosition > mSeekLastPos) {
             mSeekTarget = -1;
         }
