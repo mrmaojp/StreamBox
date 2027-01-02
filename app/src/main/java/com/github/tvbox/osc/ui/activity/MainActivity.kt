@@ -130,9 +130,8 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             return
         }
         if (mBinding.vp.currentItem != 0) {
-            mBinding.vp.setCurrentItem(0, false)
-            currentTab = 0
-            mBinding.bottomNav.selectTab(0)
+            // 在「我的」等页签按返回直接走退出逻辑，不再先退回首页多按一次
+            confirmExit()
             return
         }
         val homeFragment = fragments[0] as HomeFragment
