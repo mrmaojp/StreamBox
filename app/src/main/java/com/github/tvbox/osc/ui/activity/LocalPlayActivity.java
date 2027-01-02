@@ -153,13 +153,14 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             mController.seekAfterReplay(target);
             mVideoView.replay(true);
         } else if (mSeekRetry == 2) {
-            ToastUtils.showShort("正在切换 IJK 硬解码重试跳转");
-            mController.clearSeekTarget();
-            restartWith(target, 1, "硬解码");
-        } else if (mSeekRetry == 3) {
-            ToastUtils.showShort("正在切换 IJK 软解码重试跳转");
+            // 硬解码跳不动就换软解码
+            ToastUtils.showShort("正在切换软解码重试跳转");
             mController.clearSeekTarget();
             restartWith(target, 1, "软解码");
+        } else if (mSeekRetry == 3) {
+            ToastUtils.showShort("正在切换系统播放器重试跳转");
+            mController.clearSeekTarget();
+            restartWith(target, 0, null);
         } else {
             ToastUtils.showShort("这个视频无法跳转，已从头播放");
             mSeekRetry = 0;
@@ -435,6 +436,13 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             mDefaultPlayerType = mVodPlayerCfg.getInt("pl");
         } catch (Throwable ignored) {
             mDefaultPlayerType = 1;
+        }
+        // 本地视频固定用 IJK：实测系统播放器/EXO 在本地文件上拖动进度条会卡死在缓冲，
+        // IJK 跳转正常（解码方式沿用用户设置，硬解跳不动时兜底会自动换软解）
+        try {
+            mVodPlayerCfg.put("pl", 1);
+            mDefaultPlayerType = 1;
+        } catch (Throwable ignored) {
         }
         mController.setPlayerConfig(mVodPlayerCfg);
     }
