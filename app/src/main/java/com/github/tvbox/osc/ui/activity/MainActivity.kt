@@ -6,7 +6,6 @@ import android.view.View
 import android.view.animation.PathInterpolator
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentPagerAdapter
-import androidx.viewpager.widget.ViewPager
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
 import com.blankj.utilcode.util.ActivityUtils
 import com.blankj.utilcode.util.ToastUtils
@@ -80,38 +79,17 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         if (animate && previous != index) animatePageIn()
     }
 
-    private fun animatePageIn(attempt: Int = 0) {
-        mBinding.vp.post {
+    private fun animatePageIn() {
+        val vp = mBinding.vp
+        vp.post {
             if (isFinishing || isDestroyed) return@post
-            val vp = mBinding.vp
             val density = resources.displayMetrics.density
-            var target: View? = null
-            for (i in 0 until vp.childCount) {
-                val child = vp.getChildAt(i) ?: continue
-                val lp = child.layoutParams
-                if (lp !is ViewPager.LayoutParams) continue
-                child.animate().cancel()
-                if (lp.position == vp.currentItem) {
-                    target = child
-                } else {
-                    // 复用的页面先把动画残留状态复位
-                    child.alpha = 1f
-                    child.translationY = 0f
-                    child.scaleX = 1f
-                    child.scaleY = 1f
-                }
-            }
-            val page = target
-            if (page == null) {
-                // 页面可能还没 attach，稍后再来一次
-                if (attempt < 3) vp.postDelayed({ animatePageIn(attempt + 1) }, 32L)
-                return@post
-            }
-            page.alpha = 0f
-            page.translationY = 16f * density
-            page.scaleX = 0.985f
-            page.scaleY = 0.985f
-            page.animate()
+            vp.animate().cancel()
+            vp.alpha = 0f
+            vp.translationY = 16f * density
+            vp.scaleX = 0.985f
+            vp.scaleY = 0.985f
+            vp.animate()
                 .alpha(1f)
                 .translationY(0f)
                 .scaleX(1f)
@@ -121,12 +99,6 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
                 .start()
         }
     }
-
-    /**
-     * 进直播页之前先把直播源准备好：
-     * 拉不到时不弹窗、不卡住，直接在当前页显示直播的空布局（带刷新入口），
-     * 拉到之后无缝进入直播播放页（关掉切换动画，避免底部导航闪一下）。
-     */
     private fun openLive() {
         if (loadingLive) return
         loadingLive = true
@@ -225,3 +197,4 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         var currentTab = 0
     }
 }
+
