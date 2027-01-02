@@ -22,7 +22,8 @@
             android:id="@+id/iv_back"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:src="@drawable/bar_arrows_left_black"/>
+            android:src="@drawable/bar_arrows_left_black"
+            app:tint="@color/text_foreground" />
         <com.github.tvbox.osc.ui.widget.ClearEditText
             android:id="@+id/et_search"
             android:layout_width="0dp"
@@ -190,3 +191,4 @@
         </LinearLayout>
     </RelativeLayout>
 </LinearLayout>
+
