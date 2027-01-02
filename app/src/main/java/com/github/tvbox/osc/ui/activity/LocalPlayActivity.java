@@ -196,9 +196,9 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             mFallbackTry = 1;
             mNoProgressCount = 0;
             mLastSeenPosition = 0;
-            ToastUtils.showShort("当前解码方式播不出这个视频，正在切换 IJK 重试");
+            ToastUtils.showShort("当前解码方式播不出这个视频，正在切换系统播放器重试");
             try {
-                mVodPlayerCfg.put("pl", 1); // 1 = IJK
+                mVodPlayerCfg.put("pl", 0); // 0 = 系统播放器
             } catch (Throwable ignored) {
             }
             mVideoView.release();
@@ -435,13 +435,6 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             mDefaultPlayerType = mVodPlayerCfg.getInt("pl");
         } catch (Throwable ignored) {
             mDefaultPlayerType = 1;
-        }
-        // 本地视频默认用系统播放器：IJK 在本地文件上拖动进度条很容易卡住、过一会还从头开始播，
-        // 系统播放器（Android MediaPlayer）的跳转最稳。真播不出来的文件由卡住兜底切回 IJK。
-        try {
-            mVodPlayerCfg.put("pl", 0);
-            mDefaultPlayerType = 0;
-        } catch (Throwable ignored) {
         }
         mController.setPlayerConfig(mVodPlayerCfg);
     }
