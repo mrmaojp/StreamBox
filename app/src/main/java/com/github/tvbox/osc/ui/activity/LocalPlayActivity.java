@@ -70,30 +70,27 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     private long mLastSeenPosition = 0;
     private final Handler mStallHandler = new Handler();
 
-    /** 播放既没有画面也不往前走时（比如文件损坏、解码卡住）的处理 */
+    /** 上次看到播放进度时的位置，用来判断「画面不动、进度也不动」的卡死 */
     private final Runnable mStallCheck = new Runnable() {
         @Override
         public void run() {
             if (mVideoView == null) return;
             int state = mVideoView.getCurrentPlayState();
-            if (state == VideoView.STATE_PLAYBACK_COMPLETED) {        // 正常播完，继续慢速盯着（拖动进度条重播后还能兜底）
+            if (state == VideoView.STATE_PLAYBACK_COMPLETED || state == VideoView.STATE_PAUSED) {
+                // 正常播完 / 用户自己暂停的，都不算卡住
                 mNoProgressCount = 0;
                 mStallHandler.postDelayed(this, 3000);
                 return;
             }
-            if (state == VideoView.STATE_PAUSED) {                    // 用户自己暂停的，不算卡住
-                mStallHandler.postDelayed(this, 3000);
-                return;
-            }
             long position = mVideoView.getCurrentPosition();
-            if (position > 0) {                                       // 已经在往前播，正常
+            if (position > 0 && position > mLastSeenPosition) {        // 进度在往前走，正常
                 mLastSeenPosition = position;
                 mNoProgressCount = 0;
                 mStallHandler.postDelayed(this, 3000);
                 return;
             }
             mNoProgressCount++;
-            if (mNoProgressCount >= 3) {                              // 约 9 秒毫无进展
+            if (mNoProgressCount >= 3) {                              // 约 9 秒进度一点没动
                 onPlaybackStuck();
                 return;
             }
@@ -205,7 +202,9 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
 
             @Override
             public long getSavedProgress(String url) {
-                return SPUtils.getInstance(CacheConst.VIDEO_PROGRESS_SP).getLong(path);
+                // 不要让播放器在准备阶段自己 seek 到上次的进度：本地文件这样跳很容易卡在缓冲不动，
+                // 续播统一由下面「开始播放之后再 seek」来做
+                return 0;
             }
         });
 
@@ -215,6 +214,24 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             mVideoView.replay(true);
         }else {
             mVideoView.start(); //开始播放，不调用则不自动播放
+        }
+
+        // 续播：等真正播起来了再跳到上次看到的位置，准备阶段直接 seek 会卡死
+        long resumePosition = SPUtils.getInstance(CacheConst.VIDEO_PROGRESS_SP).getLong(path);
+        if (resumePosition > 1000) {
+            mVideoView.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (mVideoView == null
+                            || mVideoView.getCurrentPlayState() != VideoView.STATE_PLAYING) {
+                        return;
+                    }
+                    long duration = mVideoView.getDuration();
+                    // 上次是看到结尾的，就别再跳到结尾了，从头播
+                    if (duration > 0 && resumePosition >= duration - 1500) return;
+                    mVideoView.seekTo(resumePosition);
+                }
+            }, 1200);
         }
     }
 
