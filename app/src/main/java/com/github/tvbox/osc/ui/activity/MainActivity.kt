@@ -73,6 +73,9 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         if (tab >= 0) {
             pendingNavTab = -1
             switchTab(tab, true)
+        } else if (mBinding.liveEmptyView.visibility != View.VISIBLE) {
+            // 从直播页直接按返回时，底栏高亮要回到当前内容页签，不能停在「直播」
+            mBinding.bottomNav.selectTab(currentTab)
         }
     }
 
@@ -113,6 +116,8 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
     private fun openLive() {
         if (loadingLive) return
         loadingLive = true
+        // 直播不是页签，但「加载中 / 无可用源」的空态仍然属于直播入口，底栏要点亮直播
+        mBinding.bottomNav.selectTab(1)
         showLiveLoading()
         LiveSourceLoader.load(object : LiveSourceLoader.Callback {
             override fun onResult(success: Boolean, message: String?) {

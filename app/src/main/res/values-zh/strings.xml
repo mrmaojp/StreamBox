@@ -1,0 +1,4 @@
+<resources>
+    <!--  中文环境下的应用名：必须显式声明，否则系统语言列表里含英文时会优先匹配 values-en，把中文系统的应用名显示成 Streambox  -->
+    <string name="app_name">流光盒</string>
+</resources>
