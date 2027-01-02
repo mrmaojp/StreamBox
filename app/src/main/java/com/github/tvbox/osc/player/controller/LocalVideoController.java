@@ -759,22 +759,30 @@ public class LocalVideoController extends BaseController {
                 listener.playNext(true);
             }
         }
-        mCurrentTime.setText(PlayerUtils.stringForTime(position));
-        mTotalTime.setText(PlayerUtils.stringForTime(duration));
+
+        // 播放完成后播放器会回报 duration=0、position=0，这里用缓存的总时长兜底，
+        // 避免控制条变成「00:00 / 00:00」且进度条不可拖
+        boolean completed = duration <= 0 && mLastDuration > 0;
+        int showDuration = duration > 0 ? duration : mLastDuration;
+        int showPosition = completed ? mLastDuration : position;
+
+        mCurrentTime.setText(PlayerUtils.stringForTime(showPosition));
+        mTotalTime.setText(PlayerUtils.stringForTime(showDuration));
         if (fromLongPress){
             LogUtils.d("当前获取时间:"+PlayerUtils.stringForTime(duration));
             LogUtils.d("当前播放状态:"+videoPlayState);
         }
 
-        if (duration > 0) {
+        if (showDuration > 0) {
             mSeekBar.setEnabled(true);
-            int pos = (int) (position * 1.0 / duration * mSeekBar.getMax());
+            int pos = completed ? mSeekBar.getMax()
+                    : (int) (showPosition * 1.0 / showDuration * mSeekBar.getMax());
             mSeekBar.setProgress(pos);
         } else {
             mSeekBar.setEnabled(false);
         }
         int percent = mControlWrapper.getBufferedPercentage();
-        if (percent >= 95) {
+        if (completed || percent >= 95) {
             mSeekBar.setSecondaryProgress(mSeekBar.getMax());
         } else {
             mSeekBar.setSecondaryProgress(percent * 10);

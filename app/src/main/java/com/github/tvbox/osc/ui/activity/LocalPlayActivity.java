@@ -178,10 +178,14 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
 
         String path = videoInfo.getPath();
 
-        if (fromSkip) { // 换成另一个视频文件播放，卡住检测的计数重新算
+        if (fromSkip) { // 换成另一个视频文件播放，卡住检测的计数重新算，播放内核也恢复成用户设置的内核
             mFallbackTry = 0;
             mNoProgressCount = 0;
             mLastSeenPosition = 0;
+            try {
+                mVodPlayerCfg.put("pl", mDefaultPlayerType);
+            } catch (Throwable ignored) {
+            }
         }
 
         String uri = "";
@@ -202,8 +206,8 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
 
             @Override
             public long getSavedProgress(String url) {
-                // 不要让播放器在准备阶段自己 seek 到上次的进度：本地文件这样跳很容易卡在缓冲不动，
-                // 续播统一由下面「开始播放之后再 seek」来做
+                // 本地视频一律从头播放：让播放器在准备阶段自己 seek 到上次进度，本地文件很容易卡在缓冲不动
+                //（进度照常记录，视频列表里仍能看到上次看到的位置）
                 return 0;
             }
         });
@@ -214,24 +218,6 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             mVideoView.replay(true);
         }else {
             mVideoView.start(); //开始播放，不调用则不自动播放
-        }
-
-        // 续播：等真正播起来了再跳到上次看到的位置，准备阶段直接 seek 会卡死
-        long resumePosition = SPUtils.getInstance(CacheConst.VIDEO_PROGRESS_SP).getLong(path);
-        if (resumePosition > 1000) {
-            mVideoView.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if (mVideoView == null
-                            || mVideoView.getCurrentPlayState() != VideoView.STATE_PLAYING) {
-                        return;
-                    }
-                    long duration = mVideoView.getDuration();
-                    // 上次是看到结尾的，就别再跳到结尾了，从头播
-                    if (duration > 0 && resumePosition >= duration - 1500) return;
-                    mVideoView.seekTo(resumePosition);
-                }
-            }, 1200);
         }
     }
 
@@ -333,6 +319,9 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
 
     }
 
+    /** 记下用户设置的播放内核类型，切换视频文件时用它恢复（卡住兜底时会被临时改成系统播放器） */
+    private int mDefaultPlayerType = 1;
+
     void initPlayerCfg() {
         mVodPlayerCfg = new JSONObject();
         try {
@@ -359,6 +348,11 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             }
         } catch (Throwable th) {
 
+        }
+        try {
+            mDefaultPlayerType = mVodPlayerCfg.getInt("pl");
+        } catch (Throwable ignored) {
+            mDefaultPlayerType = 1;
         }
         mController.setPlayerConfig(mVodPlayerCfg);
     }
