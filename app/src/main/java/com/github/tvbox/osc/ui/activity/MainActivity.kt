@@ -40,6 +40,16 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             }
         }
 
+        // 状态栏遮罩按真实状态栏高度撑开，避免列表滚动时内容压到状态栏文字
+        val statusBarRes = resources.getIdentifier("status_bar_height", "dimen", "android")
+        val statusBarHeight = if (statusBarRes > 0) {
+            resources.getDimensionPixelSize(statusBarRes)
+        } else {
+            (24 * resources.displayMetrics.density).toInt()
+        }
+        mBinding.statusScrim.layoutParams = mBinding.statusScrim.layoutParams.apply {
+            height = statusBarHeight
+        }
         // 底栏三个入口：0 首页，1 直播（直接进独立播放页，不占页签），2 我的
         mBinding.bottomNav.setOnTabSelectedListener { order ->
             when (order) {
@@ -198,5 +208,8 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         var currentTab = 0
     }
 }
+
+
+
 
 

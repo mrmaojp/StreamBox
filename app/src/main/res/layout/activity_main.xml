@@ -82,6 +82,14 @@
                     android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
+        <!-- 状态栏遮罩：页面滚动时内容不会顶到状态栏文字下面（高度由代码按状态栏实际高度设置） -->
+        <View
+            android:id="@+id/status_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:background="@color/page_bg"
+            android:clickable="false"
+            android:focusable="false" />
     </FrameLayout>
 
     <com.github.tvbox.osc.ui.widget.AppBottomNav
@@ -94,3 +102,4 @@
         android:background="@drawable/bg_app_bottom_nav"
         android:elevation="10dp" />
 </LinearLayout>
+
