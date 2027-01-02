@@ -52,9 +52,11 @@
             android:exported="false" />
         <activity
             android:name=".ui.activity.VideoListActivity"
+            android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize"/>
         <activity
             android:name=".ui.activity.MovieFoldersActivity"
+            android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize"
             android:exported="false"/>
         <activity
