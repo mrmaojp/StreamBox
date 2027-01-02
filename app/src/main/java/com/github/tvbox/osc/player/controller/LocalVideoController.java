@@ -145,6 +145,9 @@ public class LocalVideoController extends BaseController {
     /** 播放完成后拖动进度条，等重新开始播放后再跳到这个位置（毫秒），-1 表示没有待处理的跳转 */
     private int mPendingSeek = -1;
 
+    /** 这次跳转还没有落地时的目标位置（毫秒），-1 表示没有在等 */
+    private int mSeekTarget = -1;
+
     private Runnable myRunnable2 = new Runnable() {
         @Override
         public void run() {
@@ -266,8 +269,10 @@ public class LocalVideoController extends BaseController {
                 if (videoPlayState == VideoView.STATE_PLAYBACK_COMPLETED) {
                     // 播完后再拖动进度条：重新开始播放，并在开始播放后跳到刚才拖到的位置
                     mPendingSeek = (int) newPosition;
+                    mSeekTarget = (int) newPosition;
                     mControlWrapper.replay(true);
                 } else {
+                    mSeekTarget = (int) newPosition;
                     mControlWrapper.seekTo((int) newPosition);
                 }
                 mIsDragging = false;
@@ -787,6 +792,26 @@ public class LocalVideoController extends BaseController {
         } else {
             mSeekBar.setSecondaryProgress(percent * 10);
         }
+
+        // 跳转落地了（进度已经到目标位置附近），不再需要外部盯着重试
+        if (mSeekTarget >= 0 && !mIsDragging && Math.abs(showPosition - mSeekTarget) <= 1500) {
+            mSeekTarget = -1;
+        }
+    }
+
+    /** 正在等落地的那次跳转目标位置，-1 表示没有在等 */
+    public int getSeekTarget() {
+        return mSeekTarget;
+    }
+
+    public void clearSeekTarget() {
+        mSeekTarget = -1;
+    }
+
+    /** 重新拉起播放器后要跳到位置：等播放器真正开始播放时自动寻址 */
+    public void seekAfterReplay(int position) {
+        mPendingSeek = position;
+        mSeekTarget = position;
     }
 
     private boolean simSlideStart = false;

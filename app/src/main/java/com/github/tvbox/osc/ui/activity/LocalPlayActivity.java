@@ -7,6 +7,7 @@ import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -107,10 +108,75 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
         mStallHandler.removeCallbacks(mStallCheck);
     }
 
+    /** 拖动进度条后盯着跳转有没有落地：IJK 硬解在部分文件上寻址会长时间卡住，超时就自动重试 */
+    private int mSeekRetry = 0;
+    private long mSeekWaitStart = 0;
+    private final Handler mSeekGuardHandler = new Handler();
+    private final Runnable mSeekGuard = new Runnable() {
+        @Override
+        public void run() {
+            if (mVideoView == null || mController == null) return;
+            int target = mController.getSeekTarget();
+            if (target < 0) {
+                mSeekWaitStart = 0;
+                mSeekRetry = 0;
+                mSeekGuardHandler.postDelayed(this, 1000);
+                return;
+            }
+            if (mSeekWaitStart == 0) mSeekWaitStart = SystemClock.elapsedRealtime();
+            if (SystemClock.elapsedRealtime() - mSeekWaitStart < 5000) {
+                mSeekGuardHandler.postDelayed(this, 800);
+                return;
+            }
+            mSeekWaitStart = 0;
+            onSeekStuck(target);
+            mSeekGuardHandler.postDelayed(this, 1000);
+        }
+    };
+
+    private void startSeekGuard() {
+        mSeekGuardHandler.removeCallbacks(mSeekGuard);
+        mSeekGuardHandler.postDelayed(mSeekGuard, 1000);
+    }
+
+    private void stopSeekGuard() {
+        mSeekGuardHandler.removeCallbacks(mSeekGuard);
+    }
+
+    /** 跳转 5 秒还没落地：先重拉播放器再跳 → 再不行换系统播放器 → 最后明确提示，不让它一直转圈 */
+    private void onSeekStuck(final int target) {
+        mSeekRetry++;
+        if (mSeekRetry == 1) {
+            mController.clearSeekTarget();
+            mController.seekAfterReplay(target);
+            mVideoView.replay(true);
+        } else if (mSeekRetry == 2) {
+            ToastUtils.showShort("当前解码方式跳转不了，正在切换系统播放器重试");
+            mController.clearSeekTarget();
+            try {
+                mVodPlayerCfg.put("pl", 0); // 0 = 系统播放器
+            } catch (Throwable ignored) {
+            }
+            mVideoView.release();
+            mController.setPlayerConfig(mVodPlayerCfg);
+            play(false);
+            mController.seekAfterReplay(target);
+            mFallbackTry = 1;
+        } else {
+            ToastUtils.showShort("这个视频无法跳转，已从头播放");
+            mSeekRetry = 0;
+            mController.clearSeekTarget();
+            mVideoView.replay(true);
+        }
+    }
+
     /** 播放卡住/出错：先换系统播放器重试一次，还不行就明确提示播不了，不让页面一直转圈 */
     private void onPlaybackStuck() {
         stopStallWatchdog();
         if (mVideoView == null) return;
+        // 卡住兜底是从头重来，等着落地的跳转目标就没意义了
+        if (mController != null) mController.clearSeekTarget();
+        mSeekRetry = 0;
         if (mFallbackTry == 0) {
             mFallbackTry = 1;
             mNoProgressCount = 0;
@@ -160,6 +226,7 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
                 },500);
 
         startStallWatchdog();
+        startSeekGuard();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -392,6 +459,7 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     protected void onDestroy() {
         super.onDestroy();
         stopStallWatchdog();
+        stopSeekGuard();
         unregisterReceiver(mBatteryReceiver);
         if (mVideoView != null) {
             mVideoView.release();
