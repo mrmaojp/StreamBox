@@ -1,7 +1,6 @@
 package com.github.tvbox.osc.ui.adapter;
 
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.blankj.utilcode.util.ColorUtils;
@@ -31,22 +30,16 @@ public class LiveChannelGroupNewAdapter extends BaseQuickAdapter<LiveChannelGrou
     protected void convert(BaseViewHolder holder, LiveChannelGroup item) {
         View root = holder.getView(R.id.root);
         TextView tvGroupName = holder.getView(R.id.tvChannelGroupName);
-        ImageView ivGroupIcon = holder.getView(R.id.ivGroupIcon);
-        tvGroupName.setText(item.getGroupName());
-        //收藏分组前面加星标（紧贴分组名），其他分组不显示图标
+
+        //收藏分组用 emoji 星标做前缀（和订阅源分组自带的 📺 / 📡 等 emoji 同一套渲染方式），
+        //这样图标大小、行高都和下面其他分组完全一致
         boolean favoriteGroup = LiveFavoriteStore.FAVORITE_GROUP_NAME.equals(item.getGroupName());
-        ivGroupIcon.setVisibility(favoriteGroup ? View.VISIBLE : View.GONE);
-        if (favoriteGroup) {
-            ivGroupIcon.setColorFilter(ColorUtils.getColor(R.color.brand_primary));
-        }
+        tvGroupName.setText(favoriteGroup ? "⭐" + item.getGroupName() : item.getGroupName());
 
         int groupIndex = item.getGroupIndex();
         if (groupIndex == selectedGroupIndex && groupIndex != focusedGroupIndex) {
             tvGroupName.setTextColor(mContext.getResources().getColor(R.color.white));
             root.setBackground(mContext.getResources().getDrawable(R.drawable.bg_r_common_solid_primary));
-            if (favoriteGroup) {
-                ivGroupIcon.setColorFilter(ColorUtils.getColor(R.color.white));
-            }
         } else {
             tvGroupName.setTextColor(ColorUtils.getColor(R.color.text_foreground));
             root.setBackground(mContext.getResources().getDrawable(R.drawable.bg_transparent));
