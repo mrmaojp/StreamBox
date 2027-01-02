@@ -1338,9 +1338,8 @@ public class LiveActivity extends BaseActivity {
     }
 
     public void showAllChannelDialog() {
-        // 抽屉固定一个够宽的面板宽度：分类列固定 112dp，其余给频道列，横屏也不会挤成「…」
-        int popupWidth = Math.min(ScreenUtils.getScreenWidth() - ConvertUtils.dp2px(48),
-                ConvertUtils.dp2px(560));
+        // 与设置抽屉同宽（300dp）：分类列固定 112dp，剩余给频道列，横屏下不会整块铺满屏幕
+        int popupWidth = ConvertUtils.dp2px(300);
         mAllChannelRightDialog = new XPopup.Builder(this)
                 .isViewMode(true)
                 .hasNavigationBar(false)
