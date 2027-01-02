@@ -4,7 +4,6 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.IntEvaluator;
 import android.animation.ObjectAnimator;
-import android.content.Context;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.CountDownTimer;
@@ -90,7 +89,6 @@ import xyz.doikki.videoplayer.player.VideoView;
  * @description:
  */
 public class LiveActivity extends BaseActivity {
-    public static Context context;
     private VideoView mVideoView;
     private TextView tvChannelInfo;
     private LinearLayout tvLeftChannelListLayout;
@@ -170,7 +168,6 @@ public class LiveActivity extends BaseActivity {
                 .fitsSystemWindows(true)
                 .hideBar(BarHide.FLAG_HIDE_NAVIGATION_BAR)
                 .init();
-        context = this;
         epgStringAddress = Hawk.get(HawkConfig.EPG_URL,"");
         if(epgStringAddress == null || epgStringAddress.length()<5)
             epgStringAddress = "http://epg.51zmt.top:8000/api/diyp/";

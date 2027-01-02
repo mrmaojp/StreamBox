@@ -71,6 +71,20 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     private long mLastSeenPosition = 0;
     private final Handler mStallHandler = new Handler();
 
+    /** 起播后延迟重置一次播放状态的任务：保存引用，页面销毁时可取消，避免任务一直持有本页面 */
+    private final Handler mInitResetHandler = new Handler();
+    private final Runnable mInitResetTask = new Runnable() {
+        @Override
+        public void run() {
+            if (mVideoView == null) return;
+            //不知道为啥部分长视频(不确定是不是因为时长/大小)会卡在准备完成状态,所以延迟重置下状态
+            if (mVideoView.getCurrentPlayState() == VideoView.STATE_PREPARED) {
+                mVideoView.pause();
+                mVideoView.resume();
+            }
+        }
+    };
+
     /** 上次看到播放进度时的位置，用来判断「画面不动、进度也不动」的卡死 */
     private final Runnable mStallCheck = new Runnable() {
         @Override
@@ -230,16 +244,8 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
         mVideoView.setVideoController(mController); //设置控制器
         play(false);
 
-        new Handler()
-                .postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (mVideoView.getCurrentPlayState() == VideoView.STATE_PREPARED){//不知道为啥部分长视频(不确定是不是因为时长/大小)会卡在准备完成状态,所以延迟重置下状态
-                            mVideoView.pause();
-                            mVideoView.resume();
-                        }
-                    }
-                },500);
+        mInitResetHandler.removeCallbacks(mInitResetTask);
+        mInitResetHandler.postDelayed(mInitResetTask, 500);
 
         startStallWatchdog();
         startSeekGuard();
@@ -483,6 +489,9 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
         super.onDestroy();
         stopStallWatchdog();
         stopSeekGuard();
+        mInitResetHandler.removeCallbacksAndMessages(null);
+        mStallHandler.removeCallbacksAndMessages(null);
+        mSeekGuardHandler.removeCallbacksAndMessages(null);
         unregisterReceiver(mBatteryReceiver);
         if (mVideoView != null) {
             mVideoView.release();

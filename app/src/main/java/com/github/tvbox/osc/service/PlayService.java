@@ -121,6 +121,9 @@ public class PlayService extends Service {
     public void onDestroy() {
         EventBus.getDefault().unregister(this);
         stopForeground(true);
+        // 静态持有播放器 View 会连带持有详情页 Activity，服务销毁时必须断开
+        videoView = null;
+        super.onDestroy();
     }
 
     @Nullable
