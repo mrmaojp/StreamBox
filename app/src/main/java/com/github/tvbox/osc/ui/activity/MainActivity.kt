@@ -123,10 +123,8 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
 
     override fun onBackPressed() {
         if (mBinding.liveEmptyView.visibility == View.VISIBLE) {
-            hideLiveEmpty()
-            mBinding.vp.setCurrentItem(0, false)
-            currentTab = 0
-            mBinding.bottomNav.selectTab(0)
+            // 直播源加载中/加载失败的空布局也属于「直播」入口，按返回直接走退出逻辑
+            confirmExit()
             return
         }
         if (mBinding.vp.currentItem != 0) {

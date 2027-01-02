@@ -133,6 +133,11 @@ public class LiveActivity extends BaseActivity {
 
     private boolean isSHIYI = false;
     private boolean isBack = false;
+    /** 退出程序：上一次按返回的时间 */
+    private long mExitTime = 0L;
+    /** 进台/切源后若播放器没自动起播（停在就绪/缓冲/暂停），自动补一次播放 */
+    private boolean mAutoStartPending = false;
+    private int mAutoStartTries = 0;
     public static String playUrl;
     //kenson
     private ImageView imgLiveIcon;
@@ -298,7 +303,22 @@ public class LiveActivity extends BaseActivity {
         }  else if(mAllChannelRightDialog!=null && mAllChannelRightDialog.isShow()){
             mAllChannelRightDialog.dismiss();
         } else if (!mVideoView.onBackPressed()) {
-            super.onBackPressed();
+            //直播页也在底栏三个入口之内，按返回直接走退出逻辑，不再先退回首页多按一次
+            confirmExit();
+        }
+    }
+
+    /**
+     * 退出程序逻辑：第一次按返回提示，2 秒内再按一次直接退出
+     */
+    private void confirmExit() {
+        if (System.currentTimeMillis() - mExitTime > 2000) {
+            ToastUtils.showShort("再按一次退出程序");
+            mExitTime = System.currentTimeMillis();
+        } else {
+            com.blankj.utilcode.util.ActivityUtils.finishAllActivities(true);
+            android.os.Process.killProcess(android.os.Process.myPid());
+            System.exit(0);
         }
     }
 
@@ -360,6 +380,8 @@ public class LiveActivity extends BaseActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        mAutoStartPending = false;
+        mHandler.removeCallbacks(mAutoStartRun);
         if (mVideoView != null) {
             mVideoView.pause();
         }
@@ -450,6 +472,7 @@ public class LiveActivity extends BaseActivity {
         mVideoView.setUrl(currentLiveChannelItem.getUrl());
        // showChannelInfo();
         mVideoView.start();
+        armAutoStart();
         return true;
     }
 
@@ -579,6 +602,10 @@ public class LiveActivity extends BaseActivity {
                     case VideoView.STATE_PLAYING:
                         currentLiveChangeSourceTimes = 0;
                         mHandler.removeCallbacks(mConnectTimeoutChangeSourceRun);
+                        if (playState == VideoView.STATE_PLAYING && mAutoStartPending) {
+                            mAutoStartPending = false;
+                            mHandler.removeCallbacks(mAutoStartRun);
+                        }
                         break;
                     case VideoView.STATE_ERROR:
                     case VideoView.STATE_PLAYBACK_COMPLETED:
@@ -631,6 +658,39 @@ public class LiveActivity extends BaseActivity {
         });
         return playerMenuView;
     }
+
+    /**
+     * 起播看门狗：进台/切源后如果播放器停在就绪、缓冲或暂停（没有真正播放），
+     * 自动补一次播放，避免"进直播页要手动点一下播放"。
+     */
+    private void armAutoStart() {
+        mAutoStartPending = true;
+        mAutoStartTries = 0;
+        mHandler.removeCallbacks(mAutoStartRun);
+        mHandler.postDelayed(mAutoStartRun, 900);
+    }
+
+    private final Runnable mAutoStartRun = new Runnable() {
+        @Override
+        public void run() {
+            if (mVideoView == null || !mAutoStartPending) return;
+            if (mAutoStartTries >= 20) {
+                mAutoStartPending = false;
+                return;
+            }
+            mAutoStartTries++;
+            int state = mVideoView.getCurrentPlayState();
+            if (state == VideoView.STATE_PLAYING) {
+                mAutoStartPending = false;
+                return;
+            }
+            //正在准备/缓冲时交给它自己走，只继续观察；停在就绪/暂停/空闲才补播
+            if (state != VideoView.STATE_PREPARING && state != VideoView.STATE_BUFFERING) {
+                mVideoView.start();
+            }
+            mHandler.postDelayed(this, 700);
+        }
+    };
 
     private Runnable mConnectTimeoutChangeSourceRun = new Runnable() {
         @Override
@@ -807,6 +867,7 @@ public class LiveActivity extends BaseActivity {
                 livePlayerManager.changeLivePlayerType(mVideoView, position, currentLiveChannelItem.getChannelName());
                 mVideoView.setUrl(currentLiveChannelItem.getUrl());
                 mVideoView.start();
+                armAutoStart();
                 break;
             case 3://超时换源
                 Hawk.put(HawkConfig.LIVE_CONNECT_TIMEOUT, position);
@@ -1382,6 +1443,7 @@ public class LiveActivity extends BaseActivity {
         livePlayerManager.changeLivePlayerType(mVideoView, position, currentLiveChannelItem.getChannelName());
         mVideoView.setUrl(currentLiveChannelItem.getUrl());
         mVideoView.start();
+        armAutoStart();
     }
 
     /**
