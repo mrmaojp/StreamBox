@@ -5,46 +5,50 @@
     <!--应用的主要色调,actionBar默认使用该颜色,Toolbar导航栏的底色-->
     <color name="colorPrimary">#567df4</color>
 
-    <!-- ===== 设计基线 token（UI 美化） ===== -->
+    <!-- ===== 设计基线 token（夜间流光 · 深空玻璃） ===== -->
     <color name="brand_primary">#567DF4</color>
     <color name="brand_primary_2">#7C5CFF</color>
     <color name="brand_accent">#22D3A5</color>
-    <color name="page_bg">#EEF1F8</color>
-    <color name="surface_card">#FFFFFF</color>
-    <color name="text_primary">#0F172A</color>
-    <color name="text_secondary">#64748B</color>
-    <color name="nav_unselect">#94A3B8</color>
-    <color name="chip_bg">#FFFFFF</color>
-    <color name="chip_stroke">#E4EAF6</color>
+    <color name="ink_deep">#05060F</color>
+    <color name="ink_base">#0A0C1E</color>
+    <color name="ink_panel">#141733</color>
+    <color name="page_bg">#0A0C1E</color>
+    <color name="surface_card">#CC1A1E3E</color>
+    <color name="glass_line">#26FFFFFF</color>
+    <color name="text_primary">#EDEFFB</color>
+    <color name="text_secondary">#A7AECF</color>
+    <color name="nav_unselect">#828AB0</color>
+    <color name="chip_bg">#CC161A36</color>
+    <color name="chip_stroke">#26FFFFFF</color>
     <color name="white_20">#33FFFFFF</color>
     <color name="white_35">#59FFFFFF</color>
     <color name="white_85">#D9FFFFFF</color>
     <color name="pill_dark">#B3000000</color>
-    <color name="bubble_bg">#EEF2FF</color>
+    <color name="bubble_bg">#2E5B6CFF</color>
     <!--CheckBox,RadioButton,SwitchCompat等一般控件的选中效果默认采用该颜色-->
     <color name="colorAccent">#3e4fb1</color>
     <!--    默认window窗口(activity)背景颜色-->
-    <color name="windowBackground">#fff</color>
+    <color name="windowBackground">#0A0C1E</color>
 
-    <color name="bg_gray">#f7f7f7</color>
-    <color name="gray_darker">#7f7b79</color>
+    <color name="bg_gray">#141733</color>
+    <color name="gray_darker">#8A92B8</color>
     <!--    深灰点击透明度-->
     <color name="gray_darker_press_alpha">#3C808080</color>
 
     <!--    通用颜色-->
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="text_foreground">#050505</color>
-    <color name="text_sub_foreground">#787878</color>
-    <color name="light_gray_color">#e6e6e6</color>
+    <color name="text_foreground">#EDEFFB</color>
+    <color name="text_sub_foreground">#A7AECF</color>
+    <color name="light_gray_color">#2E3358</color>
     <!--    警示黄色-->
     <color name="warn">#ffcb6b</color>
     <color name="red">#ff4444</color>
 
-    <color name="disable_text">#b3b3b3</color>
+    <color name="disable_text">#6B7397</color>
 
     <!--    带点透明度(e6 90/100不透明)的pop-->
-    <color name="bg_popup">#FFFFFF</color>
+    <color name="bg_popup">#F5131730</color>
 
     <!--    制定颜色-->
     <!--    页面背景色,activity.fragment等-->

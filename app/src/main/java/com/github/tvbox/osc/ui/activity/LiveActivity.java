@@ -388,6 +388,13 @@ public class LiveActivity extends BaseActivity {
     }
 
     @Override
+    public void finish() {
+        super.finish();
+        // 返回主界面时同样淡出，和进入直播页的淡入对称
+        overridePendingTransition(R.anim.no_anim, R.anim.fade_out);
+    }
+
+    @Override
     protected void onDestroy() {
         mHandler.removeCallbacksAndMessages(null);
         super.onDestroy();

@@ -148,7 +148,7 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         registerReceiver(mBatteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         ImmersionBar.with(this)
                 .statusBarColor(R.color.black)
-                .navigationBarColor(R.color.white)
+                .navigationBarColor(R.color.ink_base)
                 .fitsSystemWindows(true)
                 .statusBarDarkFont(false)
                 .init();
@@ -1075,3 +1075,4 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         }
     }
 }
+

@@ -3,8 +3,10 @@ package com.github.tvbox.osc.ui.activity
 import android.content.Intent
 import android.os.Process
 import android.view.View
+import android.view.animation.PathInterpolator
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentPagerAdapter
+import androidx.viewpager.widget.ViewPager
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
 import com.blankj.utilcode.util.ActivityUtils
 import com.blankj.utilcode.util.ToastUtils
@@ -42,12 +44,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         mBinding.bottomNav.setOnTabSelectedListener { order ->
             when (order) {
                 1 -> openLive()
-                else -> {
-                    hideLiveEmpty()
-                    currentTab = order
-                    mBinding.bottomNav.selectTab(order)
-                    mBinding.vp.setCurrentItem(if (order == 0) 0 else 1, false)
-                }
+                else -> switchTab(order, true)
             }
         }
         mBinding.vp.addOnPageChangeListener(object : SimpleOnPageChangeListener() {
@@ -65,10 +62,63 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         val tab = pendingNavTab
         if (tab >= 0) {
             pendingNavTab = -1
-            hideLiveEmpty()
-            mBinding.vp.setCurrentItem(if (tab == 0) 0 else 1, false)
-            currentTab = tab
-            mBinding.bottomNav.selectTab(tab)
+            switchTab(tab, true)
+        }
+    }
+
+    /**
+     * 切换页签：先切底栏高亮，再切内容页，最后给内容页做「流光淡入」。
+     * 动画只作用于 ViewPager 里的页面，底栏完全不参与，避免底栏整体滑动/图标放大。
+     */
+    private fun switchTab(order: Int, animate: Boolean) {
+        hideLiveEmpty()
+        val index = if (order == 0) 0 else 1
+        val previous = mBinding.vp.currentItem
+        currentTab = order
+        mBinding.bottomNav.selectTab(order)
+        mBinding.vp.setCurrentItem(index, false)
+        if (animate && previous != index) animatePageIn()
+    }
+
+    private fun animatePageIn(attempt: Int = 0) {
+        mBinding.vp.post {
+            if (isFinishing || isDestroyed) return@post
+            val vp = mBinding.vp
+            val density = resources.displayMetrics.density
+            var target: View? = null
+            for (i in 0 until vp.childCount) {
+                val child = vp.getChildAt(i) ?: continue
+                val lp = child.layoutParams
+                if (lp !is ViewPager.LayoutParams) continue
+                child.animate().cancel()
+                if (lp.position == vp.currentItem) {
+                    target = child
+                } else {
+                    // 复用的页面先把动画残留状态复位
+                    child.alpha = 1f
+                    child.translationY = 0f
+                    child.scaleX = 1f
+                    child.scaleY = 1f
+                }
+            }
+            val page = target
+            if (page == null) {
+                // 页面可能还没 attach，稍后再来一次
+                if (attempt < 3) vp.postDelayed({ animatePageIn(attempt + 1) }, 32L)
+                return@post
+            }
+            page.alpha = 0f
+            page.translationY = 16f * density
+            page.scaleX = 0.985f
+            page.scaleY = 0.985f
+            page.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(280L)
+                .setInterpolator(PathInterpolator(0.22f, 0.85f, 0.2f, 1f))
+                .start()
         }
     }
 
@@ -88,7 +138,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
                 if (success) {
                     hideLiveEmpty()
                     startActivity(Intent(this@MainActivity, LiveActivity::class.java))
-                    overridePendingTransition(0, 0)
+                    overridePendingTransition(R.anim.fade_in, R.anim.no_anim)
                 } else {
                     showLiveEmpty(message ?: "暂时没有可用的直播源")
                 }

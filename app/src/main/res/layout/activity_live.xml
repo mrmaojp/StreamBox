@@ -44,7 +44,7 @@
             <View
                 android:layout_width="1dp"
                 android:layout_height="match_parent"
-                android:background="@color/color_FFFFFF"
+                android:background="@color/white_20"
                 android:layout_gravity="center_horizontal" />
 
             <com.owen.tvrecyclerview.widget.TvRecyclerView
@@ -95,6 +95,7 @@
                 android:paddingTop="0dp"
                 android:singleLine="true"
                 android:text="中央 HD"
+                android:textColor="@color/text_primary"
                 android:textStyle="bold"
                 android:textSize="16sp" />
 
@@ -112,6 +113,7 @@
                 tools:visibility="visible"
                 android:textSize="16sp"
                 android:textStyle="bold"
+                android:textColor="@color/text_primary"
                 android:layout_marginTop="6dp" />
 
         </LinearLayout>
@@ -271,6 +273,7 @@
         android:gravity="center"
         android:paddingTop="5dp"
         android:paddingBottom="5dp"
+        android:textColor="@color/white"
         android:textSize="36dp"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -287,3 +290,4 @@
         android:elevation="10dp" />
 
 </LinearLayout>
+

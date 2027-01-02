@@ -80,9 +80,10 @@ public abstract class BaseActivity extends AppCompatActivity implements CustomAd
 
     private void initStatusBar(){
         ImmersionBar.with(this)
-                .statusBarDarkFont(!Utils.isDarkTheme())
+                // 深空主题：状态栏/导航栏都用浅色图标 + 深色底
+                .statusBarDarkFont(false)
                 .titleBar(findTitleBar(getWindow().getDecorView().findViewById(android.R.id.content)))
-                .navigationBarColor(R.color.white)
+                .navigationBarColor(R.color.ink_base)
                 .init();
     }
 
