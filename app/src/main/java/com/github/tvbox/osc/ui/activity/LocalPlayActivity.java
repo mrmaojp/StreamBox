@@ -2,6 +2,7 @@ package com.github.tvbox.osc.ui.activity;
 
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
@@ -59,8 +60,81 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     private int mPosition;
     BatteryReceiver mBatteryReceiver = new BatteryReceiver();
     private BasePopupView mAllSeriesRightDialog;
+
+    /** 进入这个页面时的屏幕方向，退出时用它把方向还原，避免返回后还停在横屏 */
+    private int mOrientationOnEnter = Configuration.ORIENTATION_PORTRAIT;
+
+    /** 播放卡住检测：已尝试切换播放内核的次数（0=原始内核，1=已切系统播放器） */
+    private int mFallbackTry = 0;
+    private int mNoProgressCount = 0;
+    private long mLastSeenPosition = 0;
+    private final Handler mStallHandler = new Handler();
+
+    /** 播放既没有画面也不往前走时（比如文件损坏、解码卡住）的处理 */
+    private final Runnable mStallCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (mVideoView == null) return;
+            int state = mVideoView.getCurrentPlayState();
+            if (state == VideoView.STATE_PLAYBACK_COMPLETED) {        // 正常播完，继续慢速盯着（拖动进度条重播后还能兜底）
+                mNoProgressCount = 0;
+                mStallHandler.postDelayed(this, 3000);
+                return;
+            }
+            if (state == VideoView.STATE_PAUSED) {                    // 用户自己暂停的，不算卡住
+                mStallHandler.postDelayed(this, 3000);
+                return;
+            }
+            long position = mVideoView.getCurrentPosition();
+            if (position > 0) {                                       // 已经在往前播，正常
+                mLastSeenPosition = position;
+                mNoProgressCount = 0;
+                mStallHandler.postDelayed(this, 3000);
+                return;
+            }
+            mNoProgressCount++;
+            if (mNoProgressCount >= 3) {                              // 约 9 秒毫无进展
+                onPlaybackStuck();
+                return;
+            }
+            mStallHandler.postDelayed(this, 3000);
+        }
+    };
+
+    private void startStallWatchdog() {
+        mStallHandler.removeCallbacks(mStallCheck);
+        mStallHandler.postDelayed(mStallCheck, 3000);
+    }
+
+    private void stopStallWatchdog() {
+        mStallHandler.removeCallbacks(mStallCheck);
+    }
+
+    /** 播放卡住/出错：先换系统播放器重试一次，还不行就明确提示播不了，不让页面一直转圈 */
+    private void onPlaybackStuck() {
+        stopStallWatchdog();
+        if (mVideoView == null) return;
+        if (mFallbackTry == 0) {
+            mFallbackTry = 1;
+            mNoProgressCount = 0;
+            mLastSeenPosition = 0;
+            ToastUtils.showShort("当前解码方式播不出这个视频，正在切换系统播放器重试");
+            try {
+                mVodPlayerCfg.put("pl", 0); // 0 = 系统播放器
+            } catch (Throwable ignored) {
+            }
+            mVideoView.release();
+            mController.setPlayerConfig(mVodPlayerCfg);
+            play(false);
+            startStallWatchdog();
+        } else {
+            ToastUtils.showShort("这个视频文件无法播放");
+        }
+    }
+
     @Override
     protected void init() {
+        mOrientationOnEnter = getResources().getConfiguration().orientation;
         // 用沉浸式隐藏状态栏/导航栏即可铺满屏幕；不再调用 startFullScreen()：
         // 它会把播放器容器搬到 DecorView 里，竖屏进入时容器尺寸不可控，容易出现黑屏/画面错位，
         // 也会让控制条上的全屏键变成「在全屏/普通之间来回切」而不是切换横竖屏。
@@ -87,6 +161,8 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
                         }
                     }
                 },500);
+
+        startStallWatchdog();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -104,6 +180,12 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
         VideoInfo videoInfo = mVideoList.get(mPosition);
 
         String path = videoInfo.getPath();
+
+        if (fromSkip) { // 换成另一个视频文件播放，卡住检测的计数重新算
+            mFallbackTry = 0;
+            mNoProgressCount = 0;
+            mLastSeenPosition = 0;
+        }
 
         String uri = "";
         File file = new File(path);
@@ -152,7 +234,10 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
 //                String preProgressKey = progressKey;
 //                LocalPlayActivity.this.playNext(rmProgress);
                 if (mPosition == mVideoList.size() - 1){
-                    ToastUtils.showShort("当前已经是最后一集了");
+                    // rmProgress 为 true 表示是播完自动触发的，这时只停在播完状态，不弹提示打扰
+                    if (!rmProgress) {
+                        ToastUtils.showShort("当前已经是最后一集了");
+                    }
                 } else {
                     mPosition++;
                     play(true);
@@ -187,7 +272,8 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
 
             @Override
             public void errReplay() {
-
+                // 播放器报错时也走同一套兜底（换系统播放器重试 → 明确提示播不了）
+                onPlaybackStuck();
             }
 
             @Override
@@ -294,6 +380,7 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        stopStallWatchdog();
         unregisterReceiver(mBatteryReceiver);
         if (mVideoView != null) {
             mVideoView.release();
@@ -311,8 +398,18 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
 
     @Override
     public void finish() {
+        // 进来时是竖屏、后来被切成了横屏，退出时把方向还原，否则返回首页/列表页会一直停在横屏
+        restoreOrientationOnExit();
         super.finish();
         EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_REFRESH, ""));
+    }
+
+    /** 退出时还原屏幕方向：本来竖屏进来的、被切成了横屏，就切回竖屏，避免返回后还停在横屏 */
+    private void restoreOrientationOnExit() {
+        if (mOrientationOnEnter == Configuration.ORIENTATION_LANDSCAPE) return;
+        if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        }
     }
 
     public void showAllSeriesDialog(){

@@ -139,6 +139,12 @@ public class LocalVideoController extends BaseController {
 
     int videoPlayState = 0;
 
+    /** 播放器上报过的最后一个有效总时长（毫秒），播放完成后播放器会返回 0，用它兜底显示 */
+    private int mLastDuration = 0;
+
+    /** 播放完成后拖动进度条，等重新开始播放后再跳到这个位置（毫秒），-1 表示没有待处理的跳转 */
+    private int mPendingSeek = -1;
+
     private Runnable myRunnable2 = new Runnable() {
         @Override
         public void run() {
@@ -254,9 +260,16 @@ public class LocalVideoController extends BaseController {
             public void onStopTrackingTouch(SeekBar seekBar) {
                 myHandle.removeCallbacks(myRunnable);
                 myHandle.postDelayed(myRunnable, myHandleSeconds);
-                long duration = mControlWrapper.getDuration();
-                long newPosition = (duration * seekBar.getProgress()) / seekBar.getMax();
-                mControlWrapper.seekTo((int) newPosition);
+                // 播放完成后播放器不再上报时长，这里用缓存的时长算目标位置
+                int duration = mLastDuration > 0 ? mLastDuration : (int) mControlWrapper.getDuration();
+                long newPosition = duration > 0 ? (long) duration * seekBar.getProgress() / seekBar.getMax() : 0;
+                if (videoPlayState == VideoView.STATE_PLAYBACK_COMPLETED) {
+                    // 播完后再拖动进度条：重新开始播放，并在开始播放后跳到刚才拖到的位置
+                    mPendingSeek = (int) newPosition;
+                    mControlWrapper.replay(true);
+                } else {
+                    mControlWrapper.seekTo((int) newPosition);
+                }
                 mIsDragging = false;
                 mControlWrapper.startProgress();
                 mControlWrapper.startFadeOut();
@@ -731,6 +744,9 @@ public class LocalVideoController extends BaseController {
             return;
         }
         super.setProgress(duration, position);
+        if (duration > 0) {
+            mLastDuration = duration;
+        }
         if (skipEnd && position != 0 && duration != 0) {
             int et = 0;
             try {
@@ -822,6 +838,12 @@ public class LocalVideoController extends BaseController {
                 initLandscapePortraitBtnInfo();
                 startProgress();
                 mIvPlayStatus.setImageResource(R.drawable.ic_pause);
+                // 播放完成后拖动进度条触发的重播，等这里开始播放了再跳转
+                if (mPendingSeek >= 0) {
+                    int pos = mPendingSeek;
+                    mPendingSeek = -1;
+                    mControlWrapper.seekTo(pos);
+                }
                 break;
             case VideoView.STATE_PAUSED:
                 mIvPlayStatus.setImageResource(R.drawable.ic_play);
@@ -842,9 +864,31 @@ public class LocalVideoController extends BaseController {
                 if (mProgressRoot.getVisibility() == GONE) mPlayLoadNetSpeed.setVisibility(VISIBLE);
                 break;
             case VideoView.STATE_PLAYBACK_COMPLETED:
+                // 播放完成后播放器不再上报进度（时长/位置都返回 0），用缓存时长把进度条恢复成「播完」的样子，
+                // 这样既不会显示成 00:00 / 00:00，也能继续拖动进度条重播
+                mIvPlayStatus.setImageResource(R.drawable.ic_play);
+                if (mLastDuration > 0) {
+                    mCurrentTime.setText(PlayerUtils.stringForTime(mLastDuration));
+                    mTotalTime.setText(PlayerUtils.stringForTime(mLastDuration));
+                    mSeekBar.setEnabled(true);
+                    mSeekBar.setProgress(mSeekBar.getMax());
+                    mSeekBar.setSecondaryProgress(mSeekBar.getMax());
+                }
+                hideLiveAboutBtn();
                 listener.playNext(true);
                 break;
         }
+    }
+
+    @Override
+    public void togglePlay() {
+        // 播放完成后点播放键：从头重播（原生实现此时什么都不做，看起来像卡住）
+        if (videoPlayState == VideoView.STATE_PLAYBACK_COMPLETED) {
+            mPendingSeek = -1;
+            mControlWrapper.replay(true);
+            return;
+        }
+        super.togglePlay();
     }
 
     boolean isBottomVisible() {
