@@ -313,7 +313,10 @@ class SubscriptionActivity : BaseVbActivity<ActivitySubscriptionBinding>() {
                     override fun onError(response: Response<String?>) {
                         super.onError(response)
                         dismissLoadingDialog()
-                        ToastUtils.showLong("订阅失败,请检查地址或网络状态")
+                        ToastUtils.showLong("订阅失败,已先添加到列表(未设为当前使用),可稍后再选")
+                        // 拉取失败也要把这条订阅加到列表里，避免用户白填一次；不自动选中，免得把应用切到不可用的源
+                        addSub2List(name, url, false)
+                        mSubscriptionAdapter.setNewData(mSubscriptions)
                     }
                 })
         } else {
