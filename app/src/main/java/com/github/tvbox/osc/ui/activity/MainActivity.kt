@@ -64,6 +64,11 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             }
         })
         mBinding.btnLiveRefresh.setOnClickListener { openLive() }
+
+        // 页面是新建的（比如切订阅后重建），静态 currentTab 可能还留着上次的值，
+        // 这里以实际内容页为准把底栏对齐，避免出现「高亮我的、内容却是首页」
+        currentTab = if (mBinding.vp.currentItem == 0) 0 else 2
+        mBinding.bottomNav.selectTab(currentTab)
     }
 
     override fun onResume() {
@@ -74,8 +79,10 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             pendingNavTab = -1
             switchTab(tab, true)
         } else if (mBinding.liveEmptyView.visibility != View.VISIBLE) {
-            // 从直播页直接按返回时，底栏高亮要回到当前内容页签，不能停在「直播」
-            mBinding.bottomNav.selectTab(currentTab)
+            // 从直播页/二级页返回时，底栏高亮必须跟实际内容页一致，不能停在「直播」或沿用旧页签
+            val visibleTab = if (mBinding.vp.currentItem == 0) 0 else 2
+            currentTab = visibleTab
+            mBinding.bottomNav.selectTab(visibleTab)
         }
     }
 
