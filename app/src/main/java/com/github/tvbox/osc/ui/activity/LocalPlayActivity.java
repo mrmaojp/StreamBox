@@ -143,7 +143,7 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
         mSeekGuardHandler.removeCallbacks(mSeekGuard);
     }
 
-    /** 跳转 5 秒还没落地：先重拉播放器再跳 → 再不行换系统播放器 → 最后明确提示，不让它一直转圈 */
+    /** 跳转 5 秒还没落地：先重拉播放器再跳 → 再不行换 IJK 硬解码 → 再换软解码 → 最后明确提示，不让它一直转圈 */
     private void onSeekStuck(final int target) {
         mSeekRetry++;
         com.blankj.utilcode.util.LogUtils.d("seek stuck: retry=" + mSeekRetry + " target=" + target);
@@ -153,20 +153,18 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             mController.seekAfterReplay(target);
             mVideoView.replay(true);
         } else if (mSeekRetry == 2) {
-            // 硬解码在不少本地文件上会卡在跳转，换成软解码再试
-            ToastUtils.showShort("正在切换软解码重试跳转");
+            ToastUtils.showShort("正在切换 IJK 硬解码重试跳转");
+            mController.clearSeekTarget();
+            restartWith(target, 1, "硬解码");
+        } else if (mSeekRetry == 3) {
+            ToastUtils.showShort("正在切换 IJK 软解码重试跳转");
             mController.clearSeekTarget();
             restartWith(target, 1, "软解码");
-        } else if (mSeekRetry == 3) {
-            ToastUtils.showShort("正在切换系统播放器重试跳转");
-            mController.clearSeekTarget();
-            restartWith(target, 0, null);
         } else {
             ToastUtils.showShort("这个视频无法跳转，已从头播放");
             mSeekRetry = 0;
             mController.clearSeekTarget();
-            if (mController != null) mController.setPlayerConfig(mVodPlayerCfg);
-            mVideoView.replay(true);
+            restartWith(0, mDefaultPlayerType, null);
         }
     }
 
@@ -198,9 +196,9 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             mFallbackTry = 1;
             mNoProgressCount = 0;
             mLastSeenPosition = 0;
-            ToastUtils.showShort("当前解码方式播不出这个视频，正在切换系统播放器重试");
+            ToastUtils.showShort("当前解码方式播不出这个视频，正在切换 IJK 重试");
             try {
-                mVodPlayerCfg.put("pl", 0); // 0 = 系统播放器
+                mVodPlayerCfg.put("pl", 1); // 1 = IJK
             } catch (Throwable ignored) {
             }
             mVideoView.release();
@@ -437,6 +435,13 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             mDefaultPlayerType = mVodPlayerCfg.getInt("pl");
         } catch (Throwable ignored) {
             mDefaultPlayerType = 1;
+        }
+        // 本地视频默认用系统播放器：IJK 在本地文件上拖动进度条很容易卡住、过一会还从头开始播，
+        // 系统播放器（Android MediaPlayer）的跳转最稳。真播不出来的文件由卡住兜底切回 IJK。
+        try {
+            mVodPlayerCfg.put("pl", 0);
+            mDefaultPlayerType = 0;
+        } catch (Throwable ignored) {
         }
         mController.setPlayerConfig(mVodPlayerCfg);
     }
