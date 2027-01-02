@@ -32,11 +32,14 @@ public class LiveChannelGroupNewAdapter extends BaseQuickAdapter<LiveChannelGrou
         View root = holder.getView(R.id.root);
         TextView tvGroupName = holder.getView(R.id.tvChannelGroupName);
         ImageView ivGroupIcon = holder.getView(R.id.ivGroupIcon);
+        View spGroupIconSpace = holder.getView(R.id.spGroupIconSpace);
         tvGroupName.setText(item.getGroupName());
 
-        //收藏分组前面加个小星标（纯装饰，文字仍居中，与下面其他分组对齐）
+        //收藏分组前面加星标，并显示等宽占位，让分组名和其他分组保持同样的居中位置
         boolean favoriteGroup = LiveFavoriteStore.FAVORITE_GROUP_NAME.equals(item.getGroupName());
-        ivGroupIcon.setVisibility(favoriteGroup ? View.VISIBLE : View.GONE);
+        int iconVisibility = favoriteGroup ? View.VISIBLE : View.GONE;
+        ivGroupIcon.setVisibility(iconVisibility);
+        spGroupIconSpace.setVisibility(iconVisibility);
         if (favoriteGroup) {
             ivGroupIcon.setColorFilter(ColorUtils.getColor(R.color.brand_primary));
         }

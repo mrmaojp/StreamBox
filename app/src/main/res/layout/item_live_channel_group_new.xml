@@ -1,18 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:focusable="true"
     android:focusableInTouchMode="false"
-    android:paddingHorizontal="6dp"
+    android:orientation="horizontal"
+    android:gravity="center"
+    android:paddingHorizontal="4dp"
     android:paddingVertical="10dp">
+
+    <!-- 「收藏频道」分组左侧的小图标；末尾用等宽空白占位，保证分组名始终和下面其他分组一样居中 -->
+    <ImageView
+        android:id="@+id/ivGroupIcon"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="4dp"
+        android:src="@drawable/ic_live_star_filled"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/tvChannelGroupName"
-        android:layout_width="match_parent"
-        android:layout_height="20dp"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
         android:ellipsize="end"
         android:gravity="center"
         android:singleLine="true"
@@ -20,12 +32,10 @@
         android:textSize="14sp"
         tools:text="央视频道" />
 
-    <!-- 「收藏频道」分组左侧的小图标，尺寸与分组文字一致，仅该分组显示 -->
-    <ImageView
-        android:id="@+id/ivGroupIcon"
-        android:layout_width="14dp"
-        android:layout_height="14dp"
-        android:layout_gravity="start|center_vertical"
-        android:src="@drawable/ic_live_star_filled"
+    <!-- 与图标+间距等宽的占位，抵消图标带来的偏移 -->
+    <Space
+        android:id="@+id/spGroupIconSpace"
+        android:layout_width="22dp"
+        android:layout_height="1dp"
         android:visibility="gone" />
-</FrameLayout>
+</LinearLayout>
