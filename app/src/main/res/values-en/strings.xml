@@ -1,0 +1,4 @@
+<resources>
+    <!--  英文环境下的应用名（中文名见 values/strings.xml 的「流光盒」）  -->
+    <string name="app_name">Streambox</string>
+</resources>
