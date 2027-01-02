@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.IntEvaluator;
 import android.animation.ObjectAnimator;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.CountDownTimer;
 import android.os.Handler;
@@ -145,6 +146,11 @@ public class LiveActivity extends BaseActivity {
     private BasePopupView mSettingBottomDialog;
     private BasePopupView mAllChannelRightDialog;
 
+    /** 视频区容器（竖屏 240dp，横屏自动撑满剩余高度） */
+    private View liveVideoBox;
+    /** 底部频道信息条 */
+    private View llEpgView;
+
     @Override
     protected int getLayoutResID() {
         return R.layout.activity_live;
@@ -168,6 +174,8 @@ public class LiveActivity extends BaseActivity {
         mVideoView = findViewById(R.id.mVideoView);
 
         tvLeftChannelListLayout = findViewById(R.id.tvLeftChannnelListLayout);
+        liveVideoBox = findViewById(R.id.live_video_box);
+        llEpgView = findViewById(R.id.ll_epg);
 
         mChannelGroupView = findViewById(R.id.mGroupGridView);
         mLiveChannelView = findViewById(R.id.mChannelGridView);
@@ -186,6 +194,11 @@ public class LiveActivity extends BaseActivity {
         //EPG  findViewById  by 龍
         tip_chname = findViewById(R.id.tv_channel_bar_name);//底部名称
         tip_chname.setOnClickListener(view -> {
+            // 横屏下三列频道列表是隐藏的，点频道名直接唤起频道抽屉
+            if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                showAllChannelDialog();
+                return;
+            }
             mChannelGroupView.scrollToPosition(currentChannelGroupIndex);
             mLiveChannelView.scrollToPosition(currentLiveChannelIndex);
         });
@@ -208,6 +221,44 @@ public class LiveActivity extends BaseActivity {
         initSettingItemView();
         initLiveChannelList();
         initLiveSettingGroupList();
+        applyOrientationLayout();
+    }
+
+    /**
+     * 竖屏：视频固定 240dp + 频道信息条 + 三列（分类/频道/线路）+ 底栏。
+     * 横屏：屏幕高度只有 360dp 左右，240dp 视频 + 频道信息条 + 底栏已经超出屏幕，
+     * 会把三列区挤成 0 高度（看起来整页塌掉），所以横屏改成视频撑满、隐藏三列，
+     * 频道改用全屏时的频道抽屉切换。
+     */
+    private void applyOrientationLayout() {
+        boolean landscape = getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+        if (liveVideoBox != null) {
+            ViewGroup.LayoutParams params = liveVideoBox.getLayoutParams();
+            if (params instanceof LinearLayout.LayoutParams) {
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) params;
+                if (landscape) {
+                    lp.height = 0;
+                    lp.weight = 1f;
+                } else {
+                    lp.height = ConvertUtils.dp2px(240);
+                    lp.weight = 0f;
+                }
+                liveVideoBox.setLayoutParams(lp);
+            }
+        }
+        if (llEpgView != null) {
+            llEpgView.setVisibility(landscape ? View.GONE : View.VISIBLE);
+        }
+        if (tvLeftChannelListLayout != null) {
+            tvLeftChannelListLayout.setVisibility(landscape ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applyOrientationLayout();
     }
 
     //显示底部EPG
@@ -1074,11 +1125,26 @@ public class LiveActivity extends BaseActivity {
 
     /** 频道列顶部提示：只有选中收藏分组时才提示"长按频道收藏" */
     private void updateChannelHint(int groupIndex) {
-        if (tvChannelHint == null) return;
-        boolean show = groupIndex >= 0 && groupIndex < liveChannelGroupList.size()
+        boolean favoriteGroup = groupIndex >= 0 && groupIndex < liveChannelGroupList.size()
                 && LiveFavoriteStore.FAVORITE_GROUP_NAME.equals(liveChannelGroupList.get(groupIndex).getGroupName());
-        tvChannelHint.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (tvChannelHint != null) {
+            tvChannelHint.setVisibility(favoriteGroup ? View.VISIBLE : View.GONE);
+        }
+        updateDrawerEmptyHint(groupIndex);
     }
+
+    /** 频道抽屉里的空态提示：当前分组没有频道时不要出现一整片空白 */
+    private void updateDrawerEmptyHint(int groupIndex) {
+        if (mAllChannelRightDialog == null) return;
+        View hint = mAllChannelRightDialog.findViewById(R.id.tvDrawerChannelEmpty);
+        if (hint == null) return;
+        boolean empty = true;
+        if (groupIndex >= 0 && groupIndex < liveChannelGroupList.size()) {
+            empty = getLiveChannels(groupIndex).isEmpty();
+        }
+        hint.setVisibility(empty ? View.VISIBLE : View.GONE);
+    }
+
 
     /**
      * 收藏变更后重建分组与频道列表：不打断正在播放的画面，只同步选中态。
@@ -1272,14 +1338,19 @@ public class LiveActivity extends BaseActivity {
     }
 
     public void showAllChannelDialog() {
+        // 抽屉固定一个够宽的面板宽度：分类列固定 112dp，其余给频道列，横屏也不会挤成「…」
+        int popupWidth = Math.min(ScreenUtils.getScreenWidth() - ConvertUtils.dp2px(48),
+                ConvertUtils.dp2px(560));
         mAllChannelRightDialog = new XPopup.Builder(this)
                 .isViewMode(true)
                 .hasNavigationBar(false)
                 .hasShadowBg(false)
                 .popupHeight(ScreenUtils.getScreenHeight())
+                .popupWidth(popupWidth)
                 .popupPosition(PopupPosition.Right)
                 .asCustom(new AllChannelsRightDialog(this));
         mAllChannelRightDialog.show();
+        updateDrawerEmptyHint(currentChannelGroupIndex);
     }
 
     public void showCastDialog() {
