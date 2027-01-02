@@ -23,52 +23,64 @@
             android:id="@+id/live_empty_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/white"
+            android:background="@android:color/transparent"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingHorizontal="32dp"
             android:visibility="gone">
 
-            <ProgressBar
-                android:id="@+id/pb_live_loading"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginBottom="16dp"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tv_live_empty_title"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="286dp"
                 android:layout_height="wrap_content"
-                android:text="暂无可用直播源"
-                android:textColor="@color/text_foreground"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_live_empty_msg"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_loading_card"
                 android:gravity="center"
-                android:lineSpacingExtra="4dp"
-                android:text="请检查网络后重试"
-                android:textColor="@color/gray_darker"
-                android:textSize="14sp" />
+                android:orientation="vertical"
+                android:paddingHorizontal="26dp"
+                android:paddingVertical="28dp">
 
-            <TextView
-                android:id="@+id/btn_live_refresh"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_r_common_solid_primary"
-                android:gravity="center"
-                android:paddingHorizontal="28dp"
-                android:paddingVertical="10dp"
-                android:text="刷新直播源"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:visibility="gone" />
+                <ImageView
+                    android:id="@+id/pb_live_loading"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_marginBottom="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/neon_ring_rotate"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tv_live_empty_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="暂无可用直播源"
+                    android:textColor="#F2FFFFFF"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_live_empty_msg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:alpha="0.6"
+                    android:gravity="center"
+                    android:lineSpacingExtra="4dp"
+                    android:text="请检查网络后重试"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btn_live_refresh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_r_common_solid_primary"
+                    android:gravity="center"
+                    android:paddingHorizontal="26dp"
+                    android:paddingVertical="9dp"
+                    android:text="刷新直播源"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 

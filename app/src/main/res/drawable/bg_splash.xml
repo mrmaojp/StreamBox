@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 启动页窗口底色：深空渐变 + 左上紫色雾光，保证启动瞬间不白屏 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <shape>
-            <solid android:color="@color/white" />
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#121433"
+                android:endColor="#070814"
+                android:startColor="#232A63"
+                android:type="linear" />
         </shape>
     </item>
-    <item >
-        <bitmap
-            android:gravity="center"
-            android:src="@drawable/iv_splash" />
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:endColor="#00000000"
+                android:gradientRadius="120%p"
+                android:startColor="#4F6E63FF"
+                android:type="radial" />
+        </shape>
     </item>
 </layer-list>

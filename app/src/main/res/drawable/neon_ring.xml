@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 应用内加载用的小霓虹环：青 / 紫 / 粉三段，整体旋转 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M54,6 A48,48 0 0 1 95.6,30"
+        android:strokeColor="#5CE1FF"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
+    <path
+        android:pathData="M95.6,30 A48,48 0 0 1 95.6,78"
+        android:strokeColor="#7B6CFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
+    <path
+        android:pathData="M95.6,78 A48,48 0 0 1 54,102"
+        android:strokeColor="#FF6BC1"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
+</vector>

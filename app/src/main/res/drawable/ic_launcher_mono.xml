@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 主题图标 / 状态栏用的单色剪影：只保留环 + 播放三角 + 流光条 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <group
+        android:scaleX="0.62"
+        android:scaleY="0.62"
+        android:translateX="183.4"
+        android:translateY="161.1">
+
+        <path
+            android:pathData="M276,452 A236,236 0 1 1 748,452 A236,236 0 1 1 276,452"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="56" />
+
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M452,368 L636,452 L452,536 Z" />
+
+        <path
+            android:pathData="M120,840 C300,770 420,900 566,830 C712,760 800,888 940,812"
+            android:strokeColor="#CCFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="34" />
+    </group>
+</vector>
