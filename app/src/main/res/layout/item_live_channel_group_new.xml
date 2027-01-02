@@ -8,34 +8,26 @@
     android:focusableInTouchMode="false"
     android:orientation="horizontal"
     android:gravity="center"
-    android:paddingHorizontal="4dp"
+    android:paddingHorizontal="2dp"
     android:paddingVertical="10dp">
 
-    <!-- 「收藏频道」分组左侧的小图标；末尾用等宽空白占位，保证分组名始终和下面其他分组一样居中 -->
+    <!-- 「收藏频道」分组左侧的小图标，紧贴分组名；「图标+文字」整体居中，不额外留空白，文字不会被挤掉 -->
     <ImageView
         android:id="@+id/ivGroupIcon"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
-        android:layout_marginEnd="4dp"
+        android:layout_width="13dp"
+        android:layout_height="13dp"
+        android:layout_marginEnd="3dp"
         android:src="@drawable/ic_live_star_filled"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/tvChannelGroupName"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:ellipsize="end"
         android:gravity="center"
         android:singleLine="true"
         android:textColor="@color/text_foreground"
         android:textSize="14sp"
         tools:text="央视频道" />
-
-    <!-- 与图标+间距等宽的占位，抵消图标带来的偏移 -->
-    <Space
-        android:id="@+id/spGroupIconSpace"
-        android:layout_width="22dp"
-        android:layout_height="1dp"
-        android:visibility="gone" />
 </LinearLayout>
