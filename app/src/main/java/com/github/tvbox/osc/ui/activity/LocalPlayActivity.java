@@ -146,7 +146,7 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     /** 跳转 5 秒还没落地：先重拉播放器再跳 → 再不行换系统播放器 → 最后明确提示，不让它一直转圈 */
     private void onSeekStuck(final int target) {
         mSeekRetry++;
-        com.github.tvbox.osc.util.LogUtils.d("seek stuck: retry=" + mSeekRetry + " target=" + target);
+        com.blankj.utilcode.util.LogUtils.d("seek stuck: retry=" + mSeekRetry + " target=" + target);
         if (mSeekRetry == 1) {
             // 跳转没落地，先把播放器重新拉起来再跳（重新 prepare 后寻址一般能过）
             mController.clearSeekTarget();
