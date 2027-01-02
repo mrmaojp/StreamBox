@@ -2,9 +2,11 @@ package com.github.tvbox.osc.ui.activity;
 
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 
@@ -22,9 +24,12 @@ import com.github.tvbox.osc.player.MyVideoView;
 import com.github.tvbox.osc.player.controller.LocalVideoController;
 import com.github.tvbox.osc.receiver.BatteryReceiver;
 import com.github.tvbox.osc.ui.dialog.AllLocalSeriesDialog;
+import com.github.tvbox.osc.util.FastClickCheckUtil;
 import com.github.tvbox.osc.util.HawkConfig;
 import com.github.tvbox.osc.util.PlayerHelper;
 import com.google.common.reflect.TypeToken;
+import com.gyf.immersionbar.BarHide;
+import com.gyf.immersionbar.ImmersionBar;
 import com.lxj.xpopup.XPopup;
 import com.lxj.xpopup.core.BasePopupView;
 import com.lxj.xpopup.enums.PopupPosition;
@@ -55,9 +60,12 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     private BasePopupView mAllSeriesRightDialog;
     @Override
     protected void init() {
+        // 用沉浸式隐藏状态栏/导航栏即可铺满屏幕；不再调用 startFullScreen()：
+        // 它会把播放器容器搬到 DecorView 里，竖屏进入时容器尺寸不可控，容易出现黑屏/画面错位，
+        // 也会让控制条上的全屏键变成「在全屏/普通之间来回切」而不是切换横竖屏。
+        applyImmersive();
         registerReceiver(mBatteryReceiver,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         mVideoView = mBinding.player;
-        mVideoView.startFullScreen();
         Bundle bundle = getIntent().getExtras();
         String videoListJson =  bundle.getString("videoList");
         mVideoList = GsonUtils.fromJson(videoListJson, new TypeToken<List<VideoInfo>>(){}.getType());
@@ -129,6 +137,8 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
 
     private void initController() {
         mController = new LocalVideoController(this);
+        // 方向由播放器页自己控制（底部按钮切换横竖屏），关掉控制器的重力感应跟随
+        mController.setEnableOrientation(false);
         mController.setListener(new LocalVideoController.VodControlListener() {
 
             @Override
@@ -205,6 +215,18 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
             }
         });
 
+        // 底部的「全屏」键改成真正的横竖屏切换（原来只是在全屏/普通之间来回切）
+        View fullscreenBtn = mController.findViewById(R.id.iv_fullscreen);
+        if (fullscreenBtn != null) {
+            fullscreenBtn.setOnClickListener(v -> {
+                FastClickCheckUtil.check(v);
+                boolean toLandscape = getResources().getConfiguration().orientation
+                        != Configuration.ORIENTATION_LANDSCAPE;
+                mController.setLandscapePortrait();
+                ToastUtils.showShort(toLandscape ? "横屏播放" : "竖屏播放");
+            });
+        }
+
     }
 
     void initPlayerCfg() {
@@ -246,10 +268,20 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     @Override
     public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        // 横竖屏切换后同步「横屏 / 竖屏」按钮的文案
+        // 横竖屏切换后重新铺满屏幕，并同步「横屏 / 竖屏」按钮的文案
+        applyImmersive();
         if (mController != null) {
             mController.initLandscapePortraitBtnInfo();
         }
+    }
+
+    /** 隐藏状态栏与导航栏，让画面铺满（替代原来把播放器搬进 DecorView 的全屏方式） */
+    private void applyImmersive() {
+        ImmersionBar.with(this)
+                .statusBarColor(R.color.black)
+                .navigationBarColor(R.color.black)
+                .hideBar(BarHide.FLAG_HIDE_BAR)
+                .init();
     }
 
     @Override

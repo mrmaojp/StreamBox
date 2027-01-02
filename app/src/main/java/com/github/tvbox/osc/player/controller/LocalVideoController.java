@@ -635,7 +635,7 @@ public class LocalVideoController extends BaseController {
                 && mActivity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
     }
 
-    void setLandscapePortrait() {
+    public void setLandscapePortrait() {
         if (mActivity == null) return;
         if (isLandscapeNow()) {
             mLandscapePortraitBtn.setText("横屏");
