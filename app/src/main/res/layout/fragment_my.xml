@@ -84,9 +84,13 @@
                     android:orientation="horizontal">
 
                     <LinearLayout
+                        android:id="@+id/myCollect"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?android:selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical">
 
@@ -108,9 +112,13 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/myHistory"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?android:selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical">
 
@@ -132,9 +140,13 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/mySubscription"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?android:selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical">
 

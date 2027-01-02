@@ -69,6 +69,13 @@ public class MyFragment extends BaseVbFragment<FragmentMyBinding> {
 
         mBinding.llSubscription.setOnClickListener(v -> jumpActivity(SubscriptionActivity.class));
 
+        // 顶部三个统计入口（收藏 / 历史 / 订阅）也做成可点击，跟下面的列表项一致
+        mBinding.myCollect.setOnClickListener(v -> jumpActivity(CollectActivity.class));
+
+        mBinding.myHistory.setOnClickListener(v -> jumpActivity(HistoryActivity.class));
+
+        mBinding.mySubscription.setOnClickListener(v -> jumpActivity(SubscriptionActivity.class));
+
         mBinding.llAbout.setOnClickListener(v -> {
             new XPopup.Builder(mActivity)
                     .asCustom(new AboutDialog(mActivity))
