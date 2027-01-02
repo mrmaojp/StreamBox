@@ -475,7 +475,7 @@ public class VideoView<P extends AbstractPlayer> extends FrameLayout
      */
     @Override
     public void seekTo(long pos) {
-        android.util.Log.d("TVBoxSeek", "seekTo pos=" + pos + " state=" + mCurrentState
+        android.util.Log.d("TVBoxSeek", "seekTo pos=" + pos + " state=" + getCurrentPlayState()
                 + " inPlayback=" + isInPlaybackState()
                 + " current=" + (mMediaPlayer == null ? -1 : mMediaPlayer.getCurrentPosition()));
         if (isInPlaybackState()) {
