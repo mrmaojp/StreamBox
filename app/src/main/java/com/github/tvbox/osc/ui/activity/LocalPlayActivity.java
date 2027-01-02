@@ -147,27 +147,39 @@ public class LocalPlayActivity extends BaseVbActivity<ActivityLocalPlayBinding> 
     private void onSeekStuck(final int target) {
         mSeekRetry++;
         if (mSeekRetry == 1) {
+            // 跳转没落地，先把播放器重新拉起来再跳（重新 prepare 后寻址一般能过）
             mController.clearSeekTarget();
             mController.seekAfterReplay(target);
             mVideoView.replay(true);
         } else if (mSeekRetry == 2) {
-            ToastUtils.showShort("当前解码方式跳转不了，正在切换系统播放器重试");
+            // 硬解码在不少本地文件上会卡在跳转，换成软解码再试
+            ToastUtils.showShort("正在切换软解码重试跳转");
             mController.clearSeekTarget();
-            try {
-                mVodPlayerCfg.put("pl", 0); // 0 = 系统播放器
-            } catch (Throwable ignored) {
-            }
-            mVideoView.release();
-            mController.setPlayerConfig(mVodPlayerCfg);
-            play(false);
-            mController.seekAfterReplay(target);
-            mFallbackTry = 1;
+            restartWith(target, 1, "软解码");
+        } else if (mSeekRetry == 3) {
+            ToastUtils.showShort("正在切换系统播放器重试跳转");
+            mController.clearSeekTarget();
+            restartWith(target, 0, null);
         } else {
             ToastUtils.showShort("这个视频无法跳转，已从头播放");
             mSeekRetry = 0;
             mController.clearSeekTarget();
+            if (mController != null) mController.setPlayerConfig(mVodPlayerCfg);
             mVideoView.replay(true);
         }
+    }
+
+    /** 换内核/换解码方式重新拉起播放，并跳到目标位置 */
+    private void restartWith(final int target, Integer playerType, String ijkCodec) {
+        try {
+            if (playerType != null) mVodPlayerCfg.put("pl", playerType);
+            if (ijkCodec != null) mVodPlayerCfg.put("ijk", ijkCodec);
+        } catch (Throwable ignored) {
+        }
+        mVideoView.release();
+        mController.setPlayerConfig(mVodPlayerCfg);
+        play(false);
+        mController.seekAfterReplay(target);
     }
 
     /** 播放卡住/出错：先换系统播放器重试一次，还不行就明确提示播不了，不让页面一直转圈 */
