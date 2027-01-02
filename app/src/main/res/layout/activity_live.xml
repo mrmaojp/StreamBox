@@ -215,20 +215,6 @@
                 android:layout_marginLeft="10dp"
                 android:layout_marginRight="6dp">
 
-                <!-- 频道列顶部提示：选中「收藏频道」时显示长按收藏的说明 -->
-                <TextView
-                    android:id="@+id/tvChannelHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:background="@drawable/bg_icon_bubble"
-                    android:gravity="center"
-                    android:paddingVertical="4dp"
-                    android:text="长按频道收藏"
-                    android:textColor="@color/brand_primary"
-                    android:textSize="10.5sp"
-                    android:visibility="gone" />
-
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
