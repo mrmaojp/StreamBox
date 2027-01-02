@@ -87,7 +87,7 @@
             android:id="@+id/status_scrim"
             android:layout_width="match_parent"
             android:layout_height="28dp"
-            android:background="@color/page_bg"
+            android:background="@drawable/bg_status_scrim"
             android:clickable="false"
             android:focusable="false" />
     </FrameLayout>
@@ -102,4 +102,5 @@
         android:background="@drawable/bg_app_bottom_nav"
         android:elevation="10dp" />
 </LinearLayout>
+
 

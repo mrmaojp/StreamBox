@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 顶部渐隐遮罩：状态栏区域保持底色，往下柔和过渡，滚动内容不会硬切到状态栏文字上 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="#F20A0C1E"
+        android:centerY="0.62"
+        android:endColor="#000A0C1E"
+        android:startColor="#FF0A0C1E"
+        android:type="linear" />
+</shape>

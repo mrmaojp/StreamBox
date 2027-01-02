@@ -48,7 +48,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
             (24 * resources.displayMetrics.density).toInt()
         }
         mBinding.statusScrim.layoutParams = mBinding.statusScrim.layoutParams.apply {
-            height = statusBarHeight
+            height = statusBarHeight + (12 * resources.displayMetrics.density).toInt()
         }
         // 底栏三个入口：0 首页，1 直播（直接进独立播放页，不占页签），2 我的
         mBinding.bottomNav.setOnTabSelectedListener { order ->
@@ -208,6 +208,7 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         var currentTab = 0
     }
 }
+
 
 
 
