@@ -1,0 +1,416 @@
+t native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi/libconceal.so because unable to locate the objcopy executable for the armeabi ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libp2p.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libconscrypt_jni.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/librtmp-jni.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libplayer.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libconceal.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libijkffmpeg.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libavutil.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libffmpeg_jni.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libavcodec.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libijksdl.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libswresample.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libxl_thunder_sdk.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libxl_stat.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/armeabi-v7a/libquickjs-android-wrapper.so because unable to locate the objcopy executable for the armeabi-v7a ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/x86_64/libconscrypt_jni.so because unable to locate the objcopy executable for the x86_64 ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/x86_64/librtmp-jni.so because unable to locate the objcopy executable for the x86_64 ABI.
+Unable to extract native debug metadata from /home/runner/work/StreamBox/StreamBox/app/build/intermediates/merged_native_libs/release/out/lib/x86_64/libconceal.so because unable to locate the objcopy executable for the x86_64 ABI.
+
+> Task :player:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/work/StreamBox/StreamBox/player/src/main/java/xyz/doikki/videoplayer/player/VideoView.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :quickjs:compileReleaseRenderscript NO-SOURCE
+> Task :quickjs:generateReleaseBuildConfig
+> Task :quickjs:generateReleaseResValues
+> Task :quickjs:generateReleaseResources
+> Task :quickjs:packageReleaseResources
+> Task :quickjs:parseReleaseLocalResources
+> Task :quickjs:javaPreCompileRelease
+> Task :TabLayout:compileReleaseAidl NO-SOURCE
+> Task :TabLayout:compileReleaseRenderscript NO-SOURCE
+> Task :TabLayout:generateReleaseBuildConfig
+> Task :quickjs:processReleaseManifest
+> Task :TabLayout:generateReleaseResValues
+> Task :TabLayout:generateReleaseResources
+> Task :player:bundleLibRuntimeToDirRelease
+> Task :TabLayout:packageReleaseResources
+> Task :quickjs:generateReleaseRFile
+> Task :TabLayout:processReleaseManifest
+> Task :TabLayout:parseReleaseLocalResources
+> Task :quickjs:compileReleaseJavaWithJavac
+> Task :TabLayout:javaPreCompileRelease
+> Task :quickjs:bundleLibRuntimeToDirRelease
+> Task :ViewPager1Delegate:compileReleaseAidl NO-SOURCE
+> Task :TabLayout:packageReleaseRenderscript NO-SOURCE
+> Task :ViewPager1Delegate:compileReleaseRenderscript NO-SOURCE
+> Task :ViewPager1Delegate:generateReleaseBuildConfig
+> Task :ViewPager1Delegate:generateReleaseResValues
+> Task :ViewPager1Delegate:generateReleaseResources
+> Task :TabLayout:generateReleaseRFile
+> Task :ViewPager1Delegate:packageReleaseResources
+> Task :ViewPager1Delegate:parseReleaseLocalResources
+
+> Task :TabLayout:compileReleaseKotlin
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslSelector.kt: (75, 89): Parameter 'isChecked' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (468, 33): Variable 'right' initializer is redundant
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (489, 32): Variable 'left' initializer is redundant
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (511, 27): Variable 'top' initializer is redundant
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (779, 40): Variable 'childHeightSpec' initializer is redundant
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (809, 13): The expression is unused
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (827, 34): Variable 'childUsedWidth' initializer is redundant
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1038, 32): Variable 'wrapContentWidth' initializer is redundant
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1088, 13): The expression is unused
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1110, 35): Variable 'childUsedHeight' initializer is redundant
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1232, 26): Parameter 'changed' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1232, 44): Parameter 'l' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1232, 52): Parameter 't' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1232, 60): Parameter 'r' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1232, 68): Parameter 'b' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1238, 27): Variable 'childBottom' initializer is redundant
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1308, 24): Parameter 'changed' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1308, 42): Parameter 'l' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1308, 50): Parameter 't' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1308, 58): Parameter 'r' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1308, 66): Parameter 'b' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1310, 25): Variable 'childLeft' initializer is redundant
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayout.kt: (1981, 62): Parameter 'positionOffsetPixels' is never used
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayoutConfig.kt: (215, 11): Parameter 'fromIndex' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayoutConfig.kt: (215, 22): Parameter 'toIndex' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/DslTabLayoutConfig.kt: (215, 31): Parameter 'positionOffset' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/LibEx.kt: (116, 32): Unnecessary non-null assertion (!!) on a non-null receiver of type String
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/LibEx.kt: (129, 33): Unnecessary non-null assertion (!!) on a non-null receiver of type String
+w: /home/runner/work/StreamBox/StreamBox/TabLayout/src/main/java/com/angcyo/tablayout/LibEx.kt: (167, 25): 'setColorFilter(Int, PorterDuff.Mode): Unit' is deprecated. Deprecated in Java
+
+> Task :TabLayout:compileReleaseJavaWithJavac
+> Task :ViewPager1Delegate:javaPreCompileRelease
+> Task :crash:compileReleaseAidl NO-SOURCE
+> Task :TabLayout:bundleLibCompileToJarRelease
+> Task :ViewPager1Delegate:processReleaseManifest
+> Task :crash:compileReleaseRenderscript NO-SOURCE
+> Task :crash:generateReleaseBuildConfig
+> Task :crash:generateReleaseResValues
+> Task :crash:generateReleaseResources
+> Task :crash:packageReleaseResources
+> Task :crash:parseReleaseLocalResources
+> Task :TabLayout:bundleLibRuntimeToDirRelease
+> Task :ViewPager1Delegate:generateReleaseRFile
+> Task :crash:javaPreCompileRelease
+> Task :crash:processReleaseManifest
+> Task :ViewPager1Delegate:compileReleaseKotlin
+> Task :ViewPager1Delegate:compileReleaseJavaWithJavac
+> Task :ViewPager1Delegate:bundleLibRuntimeToDirRelease
+> Task :dlna-core:compileReleaseAidl NO-SOURCE
+> Task :dlna-core:compileReleaseRenderscript NO-SOURCE
+> Task :dlna-core:generateReleaseBuildConfig
+> Task :dlna-core:generateReleaseResValues
+> Task :dlna-core:generateReleaseResources
+> Task :dlna-core:packageReleaseResources
+> Task :dlna-core:parseReleaseLocalResources
+> Task :crash:generateReleaseRFile
+> Task :dlna-core:javaPreCompileRelease
+> Task :dlna-core:processReleaseManifest
+> Task :crash:compileReleaseJavaWithJavac
+> Task :dlna-dmc:compileReleaseAidl NO-SOURCE
+> Task :crash:bundleLibRuntimeToDirRelease
+> Task :dlna-core:packageReleaseRenderscript NO-SOURCE
+> Task :dlna-dmc:compileReleaseRenderscript NO-SOURCE
+> Task :dlna-dmc:generateReleaseBuildConfig
+> Task :dlna-dmc:generateReleaseResValues
+> Task :dlna-dmc:generateReleaseResources
+> Task :dlna-dmc:packageReleaseResources
+> Task :dlna-dmc:parseReleaseLocalResources
+> Task :dlna-dmc:processReleaseManifest
+> Task :dlna-dmc:javaPreCompileRelease
+> Task :dlna-core:generateReleaseRFile
+> Task :app:compileReleaseAidl NO-SOURCE
+> Task :app:checkReleaseDuplicateClasses
+
+> Task :dlna-core:compileReleaseJavaWithJavac
+warning: [options] source value 7 is obsolete and will be removed in a future release
+warning: [options] target value 7 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+Note: /home/runner/work/StreamBox/StreamBox/dlna-cast/dlna-core/src/main/java/com/android/cast/dlna/core/Utils.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+
+> Task :dlna-core:bundleLibCompileToJarRelease
+> Task :crash:packageReleaseRenderscript NO-SOURCE
+> Task :dlna-dmc:packageReleaseRenderscript NO-SOURCE
+> Task :dlna-core:bundleLibRuntimeToDirRelease
+> Task :player:packageReleaseRenderscript NO-SOURCE
+> Task :quickjs:packageReleaseRenderscript NO-SOURCE
+> Task :ViewPager1Delegate:packageReleaseRenderscript NO-SOURCE
+> Task :app:compileReleaseRenderscript NO-SOURCE
+> Task :dlna-dmc:generateReleaseRFile
+> Task :app:dataBindingMergeDependencyArtifactsRelease
+> Task :app:dataBindingMergeGenClassesRelease
+> Task :app:generateReleaseResValues
+> Task :app:generateReleaseResources
+> Task :dlna-dmc:compileReleaseKotlin
+> Task :dlna-dmc:compileReleaseJavaWithJavac
+> Task :dlna-dmc:bundleLibRuntimeToDirRelease
+> Task :app:generateReleaseBuildConfig
+> Task :crash:writeReleaseAarMetadata
+> Task :dlna-core:writeReleaseAarMetadata
+> Task :dlna-dmc:writeReleaseAarMetadata
+> Task :player:writeReleaseAarMetadata
+> Task :quickjs:writeReleaseAarMetadata
+> Task :TabLayout:writeReleaseAarMetadata
+> Task :ViewPager1Delegate:writeReleaseAarMetadata
+> Task :app:checkReleaseAarMetadata
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :crash:extractDeepLinksRelease
+> Task :dlna-core:extractDeepLinksRelease
+> Task :dlna-dmc:extractDeepLinksRelease
+> Task :player:extractDeepLinksRelease
+> Task :quickjs:extractDeepLinksRelease
+> Task :TabLayout:extractDeepLinksRelease
+> Task :ViewPager1Delegate:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :dlna-core:compileReleaseLibraryResources
+> Task :dlna-dmc:compileReleaseLibraryResources
+> Task :player:compileReleaseLibraryResources
+> Task :quickjs:compileReleaseLibraryResources
+> Task :TabLayout:compileReleaseLibraryResources
+> Task :ViewPager1Delegate:compileReleaseLibraryResources
+> Task :crash:bundleLibCompileToJarRelease
+> Task :dlna-dmc:bundleLibCompileToJarRelease
+> Task :player:bundleLibCompileToJarRelease
+> Task :quickjs:bundleLibCompileToJarRelease
+> Task :ViewPager1Delegate:bundleLibCompileToJarRelease
+> Task :app:javaPreCompileRelease
+> Task :crash:prepareReleaseArtProfile
+> Task :dlna-core:prepareReleaseArtProfile
+> Task :dlna-dmc:prepareReleaseArtProfile
+> Task :player:prepareReleaseArtProfile
+> Task :quickjs:prepareReleaseArtProfile
+> Task :TabLayout:prepareReleaseArtProfile
+> Task :ViewPager1Delegate:prepareReleaseArtProfile
+> Task :crash:compileReleaseLibraryResources
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :crash:mergeReleaseShaders
+> Task :crash:compileReleaseShaders NO-SOURCE
+> Task :crash:generateReleaseAssets UP-TO-DATE
+> Task :crash:packageReleaseAssets
+> Task :dlna-core:mergeReleaseShaders
+> Task :dlna-core:compileReleaseShaders NO-SOURCE
+> Task :dlna-core:generateReleaseAssets UP-TO-DATE
+> Task :dlna-core:packageReleaseAssets
+> Task :app:mergeReleaseArtProfile
+> Task :dlna-dmc:mergeReleaseShaders
+> Task :dlna-dmc:compileReleaseShaders NO-SOURCE
+> Task :dlna-dmc:generateReleaseAssets UP-TO-DATE
+> Task :dlna-dmc:packageReleaseAssets
+> Task :player:mergeReleaseShaders
+> Task :player:compileReleaseShaders NO-SOURCE
+> Task :player:generateReleaseAssets UP-TO-DATE
+> Task :player:packageReleaseAssets
+> Task :quickjs:mergeReleaseShaders
+> Task :quickjs:compileReleaseShaders NO-SOURCE
+> Task :quickjs:generateReleaseAssets UP-TO-DATE
+> Task :quickjs:packageReleaseAssets
+> Task :TabLayout:mergeReleaseShaders
+> Task :TabLayout:compileReleaseShaders NO-SOURCE
+> Task :TabLayout:generateReleaseAssets UP-TO-DATE
+> Task :TabLayout:packageReleaseAssets
+> Task :ViewPager1Delegate:mergeReleaseShaders
+> Task :ViewPager1Delegate:compileReleaseShaders NO-SOURCE
+> Task :ViewPager1Delegate:generateReleaseAssets UP-TO-DATE
+> Task :ViewPager1Delegate:packageReleaseAssets
+> Task :app:mergeReleaseAssets
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :crash:processReleaseJavaRes NO-SOURCE
+> Task :crash:bundleLibResRelease NO-SOURCE
+> Task :dlna-core:processReleaseJavaRes NO-SOURCE
+> Task :dlna-core:bundleLibResRelease NO-SOURCE
+> Task :dlna-dmc:processReleaseJavaRes NO-SOURCE
+> Task :dlna-dmc:bundleLibResRelease NO-SOURCE
+> Task :player:processReleaseJavaRes NO-SOURCE
+> Task :player:bundleLibResRelease NO-SOURCE
+> Task :quickjs:processReleaseJavaRes NO-SOURCE
+> Task :quickjs:bundleLibResRelease NO-SOURCE
+> Task :TabLayout:processReleaseJavaRes NO-SOURCE
+> Task :TabLayout:bundleLibResRelease
+> Task :ViewPager1Delegate:processReleaseJavaRes NO-SOURCE
+> Task :ViewPager1Delegate:bundleLibResRelease
+> Task :app:compressReleaseAssets
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :crash:stripReleaseDebugSymbols NO-SOURCE
+> Task :crash:copyReleaseJniLibsProjectAndLocalJars
+> Task :crash:mergeReleaseGeneratedProguardFiles
+> Task :crash:mergeReleaseConsumerProguardFiles
+> Task :crash:prepareLintJarForPublish
+> Task :crash:mergeReleaseJavaResource
+> Task :crash:mergeReleaseResources
+> Task :crash:mapReleaseSourceSetPaths
+> Task :app:mergeReleaseResources
+> Task :app:dataBindingGenBaseClassesRelease
+> Task :app:mapReleaseSourceSetPaths
+> Task :crash:verifyReleaseResources
+> Task :dlna-core:stripReleaseDebugSymbols NO-SOURCE
+> Task :dlna-core:copyReleaseJniLibsProjectAndLocalJars
+> Task :dlna-core:extractReleaseAnnotations
+> Task :dlna-core:mergeReleaseGeneratedProguardFiles
+> Task :dlna-core:mergeReleaseConsumerProguardFiles
+> Task :dlna-core:prepareLintJarForPublish
+> Task :dlna-core:mergeReleaseJavaResource
+> Task :dlna-core:syncReleaseLibJars
+> Task :dlna-core:bundleReleaseAar
+note: generating mipmap/ic_launcher_round with config "anydpi-v26" for round icon compatibility.
+note: generating mipmap/ic_launcher_round with config "anydpi-v33" for round icon compatibility.
+
+> Task :app:processReleaseResources
+> Task :app:desugarReleaseFileDependencies
+> Task :dlna-core:mergeReleaseResources
+> Task :crash:extractReleaseAnnotations
+
+> Task :app:compileReleaseKotlin
+w: Runtime JAR files in the classpath should have the same version. These files were found in the classpath:
+    /home/runner/.gradle/caches/transforms-3/8128a012601ff7900b766fb38441ab1e/transformed/jetified-kotlin-stdlib-jdk8-1.5.31.jar (version 1.5)
+    /home/runner/.gradle/caches/transforms-3/189756f87233b7e6e1b3db9dba45e882/transformed/jetified-kotlin-stdlib-jdk7-1.5.31.jar (version 1.5)
+    /home/runner/.gradle/caches/transforms-3/4e0e6d16304dd2e5a3afa2c10dc42b2d/transformed/jetified-kotlin-stdlib-1.6.10.jar (version 1.6)
+    /home/runner/.gradle/caches/transforms-3/633da4873af1d56dc3ca8fbcd63fa26c/transformed/jetified-kotlin-stdlib-common-1.6.10.jar (version 1.6)
+w: Some runtime JAR files in the classpath have an incompatible version. Consider removing them from the classpath
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/base/BaseVbActivity.kt: (24, 61): Unchecked cast: Any! to T
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/base/BaseVbFragment.kt: (66, 83): Unchecked cast: Any! to T
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/CollectActivity.kt: (55, 56): Parameter 'adapter' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/CollectActivity.kt: (55, 90): Parameter 'view' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/CollectActivity.kt: (67, 52): Parameter 'adapter' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/FastSearchActivity.kt: (430, 22): Unnecessary non-null assertion (!!) on a non-null receiver of type FastSearchAdapter
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/FastSearchActivity.kt: (431, 28): Unnecessary non-null assertion (!!) on a non-null receiver of type FastSearchAdapter
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/FastSearchActivity.kt: (526, 13): Name shadowed: searchTitle
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/HistoryActivity.kt: (48, 58): Parameter 'view' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/MainActivity.kt: (8, 30): 'FragmentPagerAdapter' is deprecated. Deprecated in Java
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/MainActivity.kt: (33, 40): 'constructor FragmentPagerAdapter(FragmentManager)' is deprecated. Deprecated in Java
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/MainActivity.kt: (33, 40): 'FragmentPagerAdapter' is deprecated. Deprecated in Java
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/MovieFoldersActivity.kt: (21, 61): Parameter 'view' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/SettingActivity.kt: (61, 57): Parameter 'view' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/SettingActivity.kt: (405, 43): Parameter 'dialog1' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/SettingActivity.kt: (449, 19): 'onBackPressed(): Unit' is deprecated. Overrides deprecated member in 'androidx.core.app.ComponentActivity'. Deprecated in Java
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/SubscriptionActivity.kt: (127, 56): Parameter 'adapter' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/SubscriptionActivity.kt: (264, 45): Name shadowed: name
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/SubscriptionActivity.kt: (266, 45): Name shadowed: url
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/SubscriptionActivity.kt: (279, 45): Name shadowed: name
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/SubscriptionActivity.kt: (281, 45): Name shadowed: url
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/VideoListActivity.kt: (38, 85): Parameter 'view' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/VideoListActivity.kt: (52, 89): Parameter 'view' is never used, could be renamed to _
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/VideoListActivity.kt: (56, 35): Unnecessary non-null assertion (!!) on a non-null receiver of type LocalVideoAdapter
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/VideoListActivity.kt: (65, 31): Unnecessary non-null assertion (!!) on a non-null receiver of type LocalVideoAdapter
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/VideoListActivity.kt: (134, 9): 'constructor Handler()' is deprecated. Deprecated in Java
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/activity/VideoListActivity.kt: (161, 19): 'onBackPressed(): Unit' is deprecated. Overrides deprecated member in 'androidx.core.app.ComponentActivity'. Deprecated in Java
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/fragment/HomeFragment.kt: (9, 30): 'FragmentStatePagerAdapter' is deprecated. Deprecated in Java
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/fragment/HomeFragment.kt: (67, 28): 'constructor Handler()' is deprecated. Deprecated in Java
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/fragment/HomeFragment.kt: (293, 26): 'constructor FragmentStatePagerAdapter(FragmentManager)' is deprecated. Deprecated in Java
+w: /home/runner/work/StreamBox/StreamBox/app/src/main/java/com/github/tvbox/osc/ui/fragment/HomeFragment.kt: (293, 26): 'FragmentStatePagerAdapter' is deprecated. Deprecated in Java
+
+> Task :app:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :app:dexBuilderRelease
+> Task :crash:syncReleaseLibJars
+> Task :crash:bundleReleaseAar
+> Task :crash:assembleRelease
+> Task :dlna-core:mapReleaseSourceSetPaths
+> Task :app:optimizeReleaseResources
+> Task :dlna-dmc:stripReleaseDebugSymbols NO-SOURCE
+> Task :dlna-dmc:copyReleaseJniLibsProjectAndLocalJars
+> Task :dlna-dmc:extractReleaseAnnotations
+> Task :dlna-dmc:mergeReleaseGeneratedProguardFiles
+> Task :app:mergeReleaseJavaResource
+> Task :dlna-dmc:mergeReleaseConsumerProguardFiles
+> Task :dlna-dmc:prepareLintJarForPublish
+> Task :dlna-dmc:mergeReleaseJavaResource
+> Task :dlna-core:verifyReleaseResources
+> Task :dlna-dmc:mergeReleaseResources
+> Task :dlna-core:assembleRelease
+> Task :dlna-dmc:syncReleaseLibJars
+> Task :dlna-dmc:bundleReleaseAar
+> Task :dlna-dmc:mapReleaseSourceSetPaths
+
+> Task :player:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libavcodec.so, libavutil.so, libffmpeg_jni.so, libijkffmpeg.so, libijksdl.so, libp2p.so, libplayer.so, libswresample.so, libxl_stat.so, libxl_thunder_sdk.so.
+
+> Task :player:copyReleaseJniLibsProjectAndLocalJars
+> Task :player:extractReleaseAnnotations
+> Task :player:mergeReleaseGeneratedProguardFiles
+> Task :player:mergeReleaseConsumerProguardFiles
+> Task :player:prepareLintJarForPublish
+> Task :player:mergeReleaseJavaResource
+> Task :player:syncReleaseLibJars
+> Task :dlna-dmc:verifyReleaseResources
+> Task :app:mergeExtDexRelease
+> Task :player:bundleReleaseAar
+> Task :dlna-dmc:assembleRelease
+> Task :player:mergeReleaseResources
+> Task :player:mapReleaseSourceSetPaths
+
+> Task :quickjs:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libquickjs-android-wrapper.so.
+
+> Task :quickjs:copyReleaseJniLibsProjectAndLocalJars
+> Task :quickjs:extractReleaseAnnotations
+> Task :quickjs:mergeReleaseGeneratedProguardFiles
+> Task :quickjs:mergeReleaseConsumerProguardFiles
+> Task :quickjs:prepareLintJarForPublish
+> Task :quickjs:mergeReleaseJavaResource
+> Task :quickjs:syncReleaseLibJars
+> Task :quickjs:bundleReleaseAar
+> Task :quickjs:mergeReleaseResources
+> Task :quickjs:mapReleaseSourceSetPaths
+> Task :TabLayout:stripReleaseDebugSymbols NO-SOURCE
+> Task :player:verifyReleaseResources
+> Task :player:assembleRelease
+> Task :TabLayout:copyReleaseJniLibsProjectAndLocalJars
+> Task :TabLayout:extractReleaseAnnotations
+> Task :TabLayout:mergeReleaseGeneratedProguardFiles
+> Task :TabLayout:mergeReleaseConsumerProguardFiles
+> Task :TabLayout:prepareLintJarForPublish
+> Task :TabLayout:mergeReleaseJavaResource
+> Task :TabLayout:mergeReleaseResources
+> Task :quickjs:verifyReleaseResources
+> Task :TabLayout:syncReleaseLibJars
+> Task :quickjs:assembleRelease
+> Task :TabLayout:bundleReleaseAar
+> Task :TabLayout:mapReleaseSourceSetPaths
+> Task :ViewPager1Delegate:stripReleaseDebugSymbols NO-SOURCE
+> Task :ViewPager1Delegate:copyReleaseJniLibsProjectAndLocalJars
+> Task :ViewPager1Delegate:extractReleaseAnnotations
+> Task :ViewPager1Delegate:mergeReleaseGeneratedProguardFiles
+> Task :ViewPager1Delegate:mergeReleaseConsumerProguardFiles
+> Task :ViewPager1Delegate:prepareLintJarForPublish
+> Task :ViewPager1Delegate:mergeReleaseJavaResource
+> Task :ViewPager1Delegate:mergeReleaseResources
+> Task :ViewPager1Delegate:syncReleaseLibJars
+> Task :ViewPager1Delegate:bundleReleaseAar
+> Task :ViewPager1Delegate:mapReleaseSourceSetPaths
+> Task :TabLayout:verifyReleaseResources
+> Task :TabLayout:assembleRelease
+> Task :ViewPager1Delegate:verifyReleaseResources
+> Task :ViewPager1Delegate:assembleRelease
+> Task :app:mergeDexRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798893810311.json
+
+BUILD SUCCESSFUL in 1m 41s
+252 actionable tasks: 252 executed
+==== ERROR DIGEST ====
