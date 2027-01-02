@@ -266,6 +266,9 @@ public class LocalVideoController extends BaseController {
                 // 播放完成后播放器不再上报时长，这里用缓存的时长算目标位置
                 int duration = mLastDuration > 0 ? mLastDuration : (int) mControlWrapper.getDuration();
                 long newPosition = duration > 0 ? (long) duration * seekBar.getProgress() / seekBar.getMax() : 0;
+                LogUtils.d("seek from bar: target=" + newPosition + " duration=" + duration
+                        + " max=" + seekBar.getMax() + " progress=" + seekBar.getProgress()
+                        + " state=" + videoPlayState);
                 if (videoPlayState == VideoView.STATE_PLAYBACK_COMPLETED) {
                     // 播完后再拖动进度条：重新开始播放，并在开始播放后跳到刚才拖到的位置
                     mPendingSeek = (int) newPosition;
