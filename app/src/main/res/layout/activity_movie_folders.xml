@@ -7,6 +7,8 @@
     android:orientation="vertical">
 
     <com.hjq.bar.TitleBar
+        android:background="@color/page_bg"
+        app:barStyle="night"
         android:id="@+id/title_bar"
         app:title="本地视频"
         android:layout_width="match_parent"
